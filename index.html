@@ -1,0 +1,1249 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Flower Game · Field Edition</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--lime:#cfff86;--base:#0a1718;--panel:#122426;--line:#284141;--muted:#abc3bb}
+body{margin:0;background:radial-gradient(ellipse at 14% 5%,#163f35,transparent 53%),var(--base);min-height:100vh;font:15px system-ui,sans-serif;color:#f6fff5}
+main,header,footer{width:min(1280px,96%);margin:auto}
+header,.row,footer{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+header{padding:16px 0;border-bottom:1px solid var(--line);margin-bottom:16px}
+strong{font-size:22px;font-weight:850;letter-spacing:-1px}
+em{font-style:normal;color:var(--lime);font-size:28px;vertical-align:middle;margin-right:6px}
+small,label{color:var(--muted);font-size:13px}
+.push{margin-left:auto}
+button,input{font:inherit;color:inherit;min-height:40px;border-radius:10px;background:#1e3535;border:1px solid #38514f;padding:9px 13px}
+button{font-weight:650;cursor:pointer;transition:background .15s;touch-action:manipulation}
+button:hover,button:focus-visible{background:#31514a;border-color:var(--lime)}
+button:disabled{opacity:.55}
+.hot,#actions button:first-child{background:var(--lime);color:#132b20}
+#play{display:grid;grid-template-columns:minmax(0,1fr) 286px;gap:14px}
+section,aside{min-width:0}
+#screen{width:100%;display:block;border-radius:18px;touch-action:none;box-shadow:0 14px 35px #050e1144}
+aside{padding:15px;background:var(--panel);border:1px solid var(--line);border-radius:18px;align-self:start}
+#actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#actions button{padding:9px 5px;font-size:14px;overflow-wrap:anywhere}
+#actions button:first-child,#actions button:last-child:nth-child(odd){grid-column:1/-1}
+#actions button:first-child{min-height:48px;font-size:16px}
+#label{letter-spacing:2px;font-size:11px;color:var(--muted);font-weight:700;margin:0 0 12px}
+#note{font-size:14px;min-height:42px;line-height:1.55;color:#def5e4;margin:10px 3px}
+#help{line-height:1.6;display:block;margin:12px 0 0}
+#tools{margin-top:12px}
+#best{color:var(--lime)}
+footer{padding:20px 0 16px;line-height:1.5}
+dialog{color:white;background:#132529;border:1px solid #45645e;border-radius:22px;width:min(94%,490px);padding:24px}dialog::backdrop{background:#060f12db}
+dialog input{display:block;font-size:16px;width:100%;margin:6px 0 18px}details{margin-top:18px}summary{cursor:pointer}#authStatus{color:var(--lime)}
+[hidden]{display:none!important}
+@media(min-width:950px){main{max-width:calc(132vh + 300px)}}
+@media(max-width:930px){#play{display:block}aside{padding:9px}#label{display:none}#actions{display:flex;flex-wrap:wrap}#actions button,#actions button:first-child{flex:1 0 auto;font-size:14px;min-height:39px;padding:8px 12px}header{padding:8px 0;margin-bottom:10px}button{font-size:13px;padding:8px}#note{margin:6px 0;min-height:0}#tools{margin:6px 0}#help{font-size:12px}}
+@media(max-width:610px){strong{font-size:18px}#state{display:none}#profileBtn{margin-left:auto}#screen{border-radius:11px}header{gap:4px}#actions{gap:5px}#actions button,#actions button:first-child{font-size:13px;padding:7px}#tools{gap:4px}#best{font-size:11px}}
+#planner{line-height:1.5;width:min(95%,530px)}#planner h2{margin:3px 0 14px}#planner select{display:block;width:100%;font:16px system-ui;color:white;background:#193435;border:1px solid #52736a;border-radius:9px;padding:9px;margin:4px 0 9px}#planner .row label{flex:1;min-width:0}#planner b,#planner a{color:var(--lime)}#growth,#outcome{background:#0a1b1d;padding:12px;border-radius:10px;margin:6px 0 14px;font-size:14px}
+
+.zorr-catalog{width:min(96vw,980px);max-width:980px;max-height:92vh;overflow:auto;padding:20px;background:#101f24;border:1px solid #52736a}
+.catalog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.catalog-head h2{margin:3px 0 5px;font-size:26px}.catalog-head p,.catalog-foot{color:#adc6bd;font-size:12px;line-height:1.5;margin:5px 0 14px}.catalog-toolbar{display:grid;grid-template-columns:180px 180px minmax(180px,1fr);gap:10px;margin:14px 0 8px}.catalog-toolbar label{display:block}.catalog-toolbar select,.catalog-toolbar input{display:block;width:100%;margin-top:4px}.catalog-count{font-size:12px;color:var(--lime);margin:8px 0}.catalog-layout{display:grid;grid-template-columns:minmax(220px,.85fr) minmax(320px,1.4fr);gap:12px;min-height:300px}.catalog-results,.catalog-detail{min-width:0;max-height:48vh;overflow:auto;border:1px solid #2e4b49;border-radius:12px;background:#0a171a;padding:9px}.catalog-entry{display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;gap:8px;margin:0 0 6px;padding:9px 10px;min-height:38px}.catalog-entry span{font-size:11px;color:#b1c9bf}.catalog-detail h3{font-size:21px;margin:5px 0}.catalog-detail p{color:#c6d9d2;font-size:13px;line-height:1.5}.catalog-detail a{color:var(--lime);display:inline-block;margin:8px 0;font-weight:700}.catalog-stat-wrap{overflow-x:auto;margin-top:10px}.catalog-stats{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}.catalog-stats th,.catalog-stats td{border-bottom:1px solid #2b4141;padding:7px 9px;text-align:right}.catalog-stats th:first-child,.catalog-stats td:first-child{text-align:left}.catalog-stats th{color:var(--lime);position:sticky;top:0;background:#14292b}.catalog-source-note{font-size:11px!important;color:#9eb7ae!important}.catalog-foot{margin-top:12px}
+@media(max-width:650px){.zorr-catalog{padding:13px}.catalog-head h2{font-size:21px}.catalog-toolbar{grid-template-columns:1fr 1fr}.catalog-search{grid-column:1/-1}.catalog-layout{grid-template-columns:1fr}.catalog-results{max-height:190px}.catalog-detail{max-height:42vh}.catalog-entry{padding:7px}}
+</style></head><body>
+<header><strong><em>✿</em>Flower Game</strong><small id="state" class="push">Offline · Field Edition</small><button id="profileBtn">Log in / Create</button><button id="sound">Sound on</button></header>
+<dialog id="profiles">
+<form id="credentials">
+<div class="row"><strong>Local profile</strong><button id="dismiss" class="push" type="button">Close</button></div>
+<p id="authStatus" role="status"></p>
+<div id="loggedOut">
+<label>Username<input id="handle" autocomplete="username" maxlength="24" placeholder="3–24 characters"></label>
+<label>Game password<input id="gamePassword" autocomplete="current-password" type="password" placeholder="At least 10 characters"></label>
+<div class="row"><button class="hot" value="login">Log in</button><button value="create">Create</button><button type="button" id="adminSetup">Admin setup</button></div>
+<details><summary>Restore an encrypted backup</summary><small>Enter its original name and password above. Restore only to an unused profile name on this device.</small><input type="file" accept=".json" id="restoreFile"><button value="restore">Restore</button></details>
+</div>
+<div hidden id="loggedIn" class="row"><button value="backup">Export encrypted backup</button><button value="logout">Log out</button></div>
+<p><small>Use a separate password. No password recovery or cloud sync. A profile switch returns to the last checkpoint. Export before clearing site data or changing devices.</small></p>
+</form></dialog>
+<main><div id="home" hidden></div><div id="play">
+<section><canvas width="800" height="500" id="screen" aria-label="Flower Game field"></canvas>
+<div class="row" id="tools"><button id="back">← Garden</button><button id="pause">Pause</button><button id="restart">Reset run</button><small id="best" class="push"></small></div>
+<div id="note" role="status"></div></section>
+<aside><div id="label">FIELD CONTROLS</div><div id="actions"></div><small id="help"></small></aside>
+</div></main>
+<dialog id="planner" aria-labelledby="planTitle">
+<form method="dialog"><button style="float:right">Close</button></form>
+<small>FIELD GUIDE &nbsp; / &nbsp; 01</small><h2 id="planTitle">Seed planner</h2>
+<label>Petal by role<select id="pick"></select></label>
+<div id="growth"></div>
+<label>Target species<select id="target"></select></label>
+<div class="row"><label>Enemy tier<select id="rankPick"></select></label><label>Form<select id="shapePick"></select></label></div>
+<div id="outcome" aria-live="polite"></div>
+<button class="hot" id="viewSeed">View petal</button> <button id="viewMob">Open Bestiary</button>
+<details><summary>Sources and calculations</summary>
+<p>The Florr.io community wiki groups <a href="https://florrio.wiki.gg/wiki/Petals" target="_blank" rel="noopener noreferrer">petals</a> by combat role, describes how <a href="https://florrio.wiki.gg/wiki/Rarity" target="_blank" rel="noopener noreferrer">rarity</a> affects stats and distinguishes <a href="https://florrio.wiki.gg/wiki/Drop_Mechanics" target="_blank" rel="noopener noreferrer">loot eligibility and item rolls</a>. Those ideas guide this planner. Its simulation uses Flower Game's own formulas; Zorr.pro names and reference tables are kept separately in the offline compendium.</p>
+<p>For a defeated target, multiply its bundle chance by the chance that at least one seed matches. Each seed rolls independently. Quartz gets 25% per roll and the species seed gets 75%. Explore drops still need to be collected. Egg rolls are separate.</p>
+</details></dialog>
+<dialog id="zorrCatalog" class="zorr-catalog" aria-labelledby="zorrCatalogTitle">
+ <div class="catalog-head"><div><small>OFFLINE REFERENCE LIBRARY</small><h2 id="zorrCatalogTitle">Zorr.pro Compendium</h2><p>Community-wiki snapshot · saved inside this page for offline browsing</p></div><button id="closeZorrCatalog" type="button">Close</button></div>
+ <div class="catalog-toolbar">
+  <label>Index<select id="catalogMode"><option value="mobs">Mobs</option><option value="petals">Petals</option></select></label>
+  <label>Region<select id="catalogMap"><option value="All">All regions</option></select></label>
+  <label class="catalog-search">Search<input id="catalogSearch" type="search" placeholder="Search names…"></label>
+ </div>
+ <div id="catalogCount" class="catalog-count" aria-live="polite"></div>
+ <div class="catalog-layout"><div id="catalogResults" class="catalog-results" aria-label="Reference results"></div><article id="catalogDetail" class="catalog-detail"><h3>Select an entry</h3><p>Choose a mob or petal to see its region and any verified rarity table included in this offline snapshot.</p></article></div>
+ <p class="catalog-foot">Reference data is from an unofficial community wiki and can lag behind game updates. Original prototype artwork is used here; no Zorr.pro sprites or site code are bundled. Stat tables are included only where a source page exposed them.</p>
+</dialog>
+<footer><small>Progress saves in this browser. Export your profile before changing devices or clearing storage.</small><small class="push">FIELD EDITION &nbsp; 0.9</small></footer><script>
+const $=id=>document.getElementById(id),screenEl=$('screen'),ctx=screenEl.getContext('2d'),games=[],mint='#ceff64',pink='#ff7187',blue='#65ddff',gold='#ffcc66',white='#fff',ink='#121625',tau=2*Math.PI
+let g,selected,paused=false,keys={},ac,muted=false,clock=0
+const rand=n=>Math.floor(Math.random()*n),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),seq=(n,f)=>Array.from({length:n},(_,i)=>f(i))
+function box(x,y,w,h,c,r=0){ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+function dot(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fill()}
+function line(x,y,X,Y,w,c){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.stroke()}
+function txt(s,x,y,n=20,c=white){ctx.fillStyle=c;ctx.font='bold '+n+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s,x,y)}
+function tone(f=440,d=.08){if(muted||!ac)return;let o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;o.connect(v);v.connect(ac.destination);v.gain.setValueAtTime(.05,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}
+function read(k,d){if(session)return structuredClone(session.data[k]??d);try{return JSON.parse(localStorage.getItem('signal/'+k))??d}catch{return d}}
+function save(k,v){if(session){session.data[k]=structuredClone(v);persist(session);return}try{localStorage.setItem('signal/'+k,JSON.stringify(v))}catch{$('state').textContent='Saves unavailable'}}
+function record(n){let k='best'+selected,b=Math.max(n,read(k,0));save(k,b);$('best').textContent='Best wave '+b}
+function note(s){$('note').textContent=s}
+function actions(map){$('actions').replaceChildren();for(let [s,f] of Object.entries(map)){let b=document.createElement('button');b.textContent=s;b.onclick=()=>{if(!paused){tone(350);f()}};$('actions').append(b)}}
+function end(s,n){g.done=s;record(n);tone(160,.35);actions({'Play again':()=>start(selected),'Garden':leave})}
+const dirs=[[0,-1],[1,0],[0,1],[-1,0]],arrows=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft']
+function pad(f){actions(Object.fromEntries(['←','↑','↓','→'].map((s,i)=>[s,()=>f([3,0,2,1][i])])))}
+function start(i){
+ selected=i;keys={};paused=false;$('pause').textContent='Pause';$('home').hidden=true;$('play').hidden=false
+ let [name,genre,help,create]=games[i];$('help').textContent=help;actions({});note('');record(0);g=create();window.scrollTo(0,0)
+}
+function leave(){if(paused)$('pause').click();if(!g?.exit?.())start(7)}
+$('back').onclick=leave;$('restart').onclick=()=>{if(confirm('Reset wave progress, skills and run gear? Permanent petals, pets, stars and levels stay.')){save('run'+selected,null);start(selected)}}
+$('pause').onclick=()=>{if(g&&!g.done){paused=!paused;keys={};g.release?.();$('pause').textContent=paused?'Resume':'Pause'}}
+$('sound').onclick=()=>{muted=!muted;$('sound').textContent=muted?'Sound off':'Sound on';tone()}
+window.addEventListener('pointerdown',()=>{if(window.AudioContext){ac??=new AudioContext();ac.resume()}})
+onkeydown=e=>{if($('planner').open||$('profiles').open||!g)return;let k=e.key;if(k==='Escape')return leave();if(k==='p')return $('pause').click();if(arrows.includes(k)||k===' ')e.preventDefault();if(paused||g.done)return;if(e.repeat&&selected===7)return;keys[k]=true;let d=arrows.indexOf(k);if(d<0)d=['w','d','s','a'].indexOf(k);if(d>=0)g.dir?.(d);g.key?.(k)}
+onkeyup=e=>delete keys[e.key]
+onblur=()=>{keys={};if(g&&!paused&&!g.done)$('pause').click()}
+for(let type of ['pointerdown','pointermove','pointerup','pointercancel'])screenEl.addEventListener(type,e=>{
+ if(!g||paused||g.done)return
+ let r=screenEl.getBoundingClientRect(),x=(e.clientX-r.left)*800/r.width,y=(e.clientY-r.top)*500/r.height
+ if(type==='pointerdown'){screenEl.setPointerCapture(e.pointerId);if(g.tap?.(x,y,e.button,e.pointerType))return}
+ if(type==='pointermove'&&e.pointerType==='mouse')g.hover?.(x,y)
+ if(e.buttons||type==='pointerdown')g.drag?.(x,y,e.pointerType)
+ if(type==='pointerup'||type==='pointercancel')g.release?.()
+})
+function move(p,s,dt,target){
+ let x=+(keys.d||keys.ArrowRight||0)-(keys.a||keys.ArrowLeft||0),y=+(keys.s||keys.ArrowDown||0)-(keys.w||keys.ArrowUp||0)
+ if(!x&&!y&&target){x=target.x-p.x;y=target.y-p.y}
+ let m=Math.min(s*dt/Math.max(.001,Math.hypot(x,y)),target&&!Object.keys(keys).length?1:Infinity)
+ p.x=clamp(p.x+x*m,18,782);p.y=clamp(p.y+y*m,58,480)
+}
+let last=0
+function frame(t){
+ let dt=Math.min(.05,(t-last)/1000);last=t
+ if(g){if(!paused&&!g.done){clock+=dt;g.tick?.(dt)}
+ box(0,0,800,500,ink);g.draw()
+ if(paused||g.done){box(0,0,800,500,'#090a17ca');txt(paused?'Paused':g.done,400,250,38,mint)}}
+ requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame)
+screenEl.addEventListener('pointerleave',()=>g?.hover?.(null,null))
+
+screenEl.addEventListener('contextmenu',e=>{if(selected===7)e.preventDefault()})
+
+// Local encrypted profiles. Guest storage remains compatible with earlier versions.
+let session=null,profileBusy=false
+const isAdmin=()=>session?.name==='admin'
+const profileId=name=>'signal/vault/'+name
+const bytes64=a=>btoa(Array.from(new Uint8Array(a),v=>String.fromCharCode(v)).join(''))
+const unpack64=s=>Uint8Array.from(atob(s),v=>v.charCodeAt(0))
+const encode=s=>new TextEncoder().encode(s)
+async function profileKey(password,salt){
+ const base=await crypto.subtle.importKey('raw',encode(password),'PBKDF2',false,['deriveKey'])
+ return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+}
+async function seal(user){
+ const iv=crypto.getRandomValues(new Uint8Array(12))
+ const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:encode(user.name)},user.key,encode(JSON.stringify(user.data)))
+ return JSON.stringify({v:1,name:user.name,salt:bytes64(user.salt),iv:bytes64(iv),payload:bytes64(cipher)})
+}
+async function unlock(name,password,raw){
+ const record=JSON.parse(raw)
+ if(record.v!==1||record.name!==name)throw Error('Check username and backup format.')
+ const salt=unpack64(record.salt),key=await profileKey(password,salt)
+ let plain
+ try{plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:unpack64(record.iv),additionalData:encode(name)},key,unpack64(record.payload))}
+ catch{throw Error('Password incorrect or save damaged.')}
+ return {name,key,salt,data:JSON.parse(new TextDecoder().decode(plain)),raw}
+}
+function persist(user){
+ user.dirty=true
+ if(user.pending)return user.pending
+ user.pending=(async()=>{
+  while(user.dirty){
+   user.dirty=false
+   const next=await seal(user)
+   if(localStorage.getItem(profileId(user.name))!==user.raw)throw Error('Profile changed in another tab. Export a backup before leaving.')
+   localStorage.setItem(profileId(user.name),next);user.raw=next;user.error=''
+  }
+ })().catch(e=>{user.error=e.message;$('state').textContent='Save failed · open Profile'}).finally(()=>user.pending=null)
+ return user.pending
+}
+async function signIn(name,password,mode,backup){
+ if(!/^[a-z0-9_-]{3,24}$/.test(name))throw Error('Use 3–24 letters, digits, underscores or hyphens.')
+ if(password.length<10)throw Error('Use at least 10 characters for this game password.')
+ if(!globalThis.crypto?.subtle)throw Error('Open via HTTPS or localhost for encrypted profiles.')
+ const raw=localStorage.getItem(profileId(name))
+ if(mode==='login'){
+  if(!raw)throw Error('No local profile with this name. Create one or restore a backup.')
+  return unlock(name,password,raw)
+ }
+ if(raw)throw Error('That name already exists on this device. Log in instead.')
+ if(mode==='restore'){
+  const restored=await unlock(name,password,backup)
+  localStorage.setItem(profileId(name),backup)
+  return restored
+ }
+ const salt=crypto.getRandomValues(new Uint8Array(16)),key=await profileKey(password,salt)
+ const user={name,key,salt,data:{},raw:null}
+ await persist(user);if(user.error)throw Error(user.error)
+ return user
+}
+function profileUI(){
+ const dialog=$('profiles'),status=$('authStatus'),pass=$('gamePassword'),name=$('handle')
+ const refresh=()=>{
+  $('loggedOut').hidden=!!session;$('loggedIn').hidden=!session
+  $('profileBtn').textContent=session?session.name+' · Profile':'Log in / Create'
+  status.textContent=session?(session.error||'Signed in as '+session.name+' · Local autosave'):'Guest progress stays separate.'
+  pass.value=''
+ }
+ $('profileBtn').onclick=()=>{
+  if(g&&!paused&&!g.done)$('pause').click()
+  refresh();dialog.showModal()
+ }
+ $('dismiss').onclick=()=>dialog.close()
+ dialog.addEventListener('cancel',e=>{if(profileBusy)e.preventDefault()})
+ $('adminSetup').onclick=()=>{name.value='admin';pass.focus();status.textContent='Choose a new password and press Create. If already set up, use Log in.'}
+ $('credentials').onsubmit=async e=>{
+  e.preventDefault();if(profileBusy)return
+  const mode=e.submitter?.value||'login'
+  profileBusy=true;$('dismiss').disabled=true
+  try{
+   status.textContent='Opening profile…'
+   if(mode==='backup'){
+    await session.pending
+    const blob=new Blob([await seal(session)],{type:'application/json'})
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=session.name+'-garden.json';a.click()
+    setTimeout(()=>URL.revokeObjectURL(a.href),3000);status.textContent='Encrypted backup exported.';return
+   }
+   if(mode==='logout'){
+    await session.pending
+    if(session.error&&!confirm('Unsaved changes. Export before leaving if needed. Discard changes?'))return
+    session=null
+   }else{
+    const file=$('restoreFile').files[0]
+    if(mode==='restore'&&(!file||file.size>2000000))throw Error('Select a game backup under 2 MB.')
+    session=await signIn(name.value.trim().toLowerCase(),pass.value,mode,mode==='restore'?await file.text():null)
+   }
+   $('restoreFile').value='';refresh();dialog.close()
+   if(g)start(selected)
+  }catch(error){status.textContent=error.message}
+  finally{profileBusy=false;$('dismiss').disabled=false}
+ }
+ window.addEventListener('beforeunload',e=>{if(session?.pending||session?.error){e.preventDefault();e.returnValue=true}})
+}
+if(document.querySelector)profileUI()
+
+function campaign(initial){
+ let k='run'+selected,s=read(k,initial)
+ return [s,()=>save(k,s),(title,n)=>{save(k,null);end(title,n)}]
+}
+function field(c='#192d36'){
+ box(0,0,800,500,c)
+ for(let i=0;i<130;i++)dot(i*353%800,i*i*37%500,1+i%3,'#ffffff16')
+}
+function hud(str){box(0,0,800,40,'#0c1020dd');txt(str,400,20,19)}
+
+// The seed archive persists separately from the current wave checkpoint.
+function seedArchive(){
+ const p=read('garden.archive.v1',null)||{
+  level:1,xp:0,kills:0,elites:0,bosses:0,walks:0,visits:[],found:0,forged:0,
+  active:0,sets:[[0,1,2],[3,4,5]],copies:[4,1,1,1,1,1],tiers:[0,0,0,0,0,0],companion:true
+ }
+ const types=[
+  ['Lance','#ffad79','Direct damage',6],
+  ['Nightcap','#c1f575','Poison / s',4],
+  ['Mistbell','#84daff','Chill seconds',1],
+  ['Honeydew','#ffe588','Heal on hit',2],
+  ['Spark','#d9a9ff','Chain damage',5],
+  ['Quartz','#fff4ec','Stun seconds',.25]
+ ]
+ const names="Briar Viper Flurry Nectar Arc Geode Fang Nettle Snowdrop Fig Surge Fossil Thorn Morel Glacier Mango Nova Onyx Talon Ivy Sleet Pear Aurora Flint Drill Adder Halo Melon Comet Basalt".split(' ')
+ const palette=['#81edbd','#ff9578','#aacaff','#f2bcff','#ffdc75']
+ names.forEach((name,j)=>{
+  const i=j%6,row=Math.floor(j/6)
+  types.push([name,palette[(i+row)%5],types[i][2],[[3,2,.6,1,3,.15],[9,6,1.6,3,8,.4],[14,9,2.2,4,12,.6],[5,3,.85,1.5,4,.2],[20,12,3,6,17,.8]][row][i]])
+ })
+ p.misses??=Array(6).fill(0)
+ while(p.copies.length<types.length){p.copies.push(1);p.tiers.push(isAdmin()?8:0);p.misses.push(0)}
+ const ranks=grades
+ p.eggs??=Array(5).fill(0);p.pets??=Array(5).fill(0);p.pet??=-1
+ p.seen??=Array(50).fill(0);p.misses??=Array(6).fill(0)
+ p.stars??=0;p.bonus??=0;p.streak??=0;p.lastDay??=-1;p.skin??=0;p.colors??=[0]
+ while(p.eggs.length<mobNames.length)p.eggs.push(0)
+ while(p.pets.length<mobNames.length)p.pets.push(0)
+ while(p.seen.length<mobNames.length*10)p.seen.push(0)
+ for(let set of p.sets)while(set.length<12)set.push(set[set.length%3])
+ if(isAdmin()){
+  p.equippedTiers??=[Array(12).fill(8),Array(12).fill(8)]
+  if(!p.initialAdmin){p.tiers.fill(8);p.initialAdmin=true;p.pets.fill(1)}
+  p.tiers=p.tiers.map(t=>Math.min(t,8));p.copies.fill(999)
+ }
+ const chance=k=>isAdmin()||p.tiers[k]===9?0:Math.min(100,fusionOdds[p.tiers[k]]+p.misses[k]*8)
+ function hatch(k){
+  if(!p.eggs[k])return 'No egg available'
+  p.eggs[k]--;p.pets[k]++;p.pet=k;p.companion=true;saveAll()
+  return 'Companion equipped'
+ }
+ const saveAll=()=>save('garden.archive.v1',p)
+ const needed=()=>24+12*p.level
+ const kind=i=>p.sets[p.active][i]
+ const strength=(k,t=p.tiers[k])=>types[k][3]*(t+1)
+ const badges=()=>[
+  ['Trail keeper',p.visits.length,5],['Pollinator',p.kills,50],['Seed library',p.found,30],
+  ['Lapidary',p.forged,5],['Crown hunter',p.bosses,3],['Rare sightings',p.elites,12]]
+ function xp(n){
+  p.xp+=n
+  while(p.xp>=needed()){p.xp-=needed();p.level++;p.stars+=2;tone(910)}
+  saveAll()
+ }
+ function collect(k){p.copies[k]++;p.found++;xp(3)}
+ function fuse(k){
+  if(isAdmin())return 'Use the tier selector'
+  if(p.tiers[k]===ranks.length-1)return 'Highest tier reached'
+  if(p.copies[k]<4)return 'Collect three spare copies first'
+  if(rand(100)>=chance(k)){
+   p.copies[k]--;p.misses[k]++;saveAll();return 'Miss · lost 1 spare · next chance '+chance(k)+'%'
+  }
+  p.misses[k]=0;p.copies[k]-=3;p.tiers[k]++;p.forged++;saveAll()
+  return types[k][0]+' upgraded to '+ranks[p.tiers[k]]
+ }
+ function swap(){p.active=1-p.active;saveAll()}
+ function visit(i){if(!p.visits.includes(i)){p.visits.push(i);saveAll()}}
+ return {chance,hatch,p,types,ranks,kind,strength,saveAll,needed,badges,xp,collect,fuse,swap,visit}
+}
+
+// Five connected habitats around a central spring.
+function meadow(zones,start){
+ const W=12000,H=9000
+ const gates=[[450,430],[1800,300],[3550,520],[3600,1350],[3500,2450],[1800,2600],[450,2450],[300,1400],[1000,950],[2600,1850]].map(([x,y],i)=>({x:x*3,y:y*3,i}))
+ const nearest=p=>gates.reduce((a,b)=>dist(p,a)<dist(p,b)?a:b)
+ const camera={x:0,y:0}
+ const cells=seq(W/100,i=>seq(H/100,j=>nearest({x:i*100+50,y:j*100+50}).i))
+ const pools=Array.from({length:10},(_,i)=>[.38,.7].map(v=>({i,x:W/2+(gates[i].x-W/2)*v,y:H/2+(gates[i].y-H/2)*v}))).flat()
+ const tiles=new Map()
+ function paint(i,j){
+  const kind=cells[i][j],key=kind*8+(i*3+j)%8
+  if(tiles.has(key))return tiles.get(key)
+  let tile=document.createElement('canvas');tile.width=tile.height=100
+  let c=tile.getContext('2d'),[,bg,color]=zones[kind]
+  c.fillStyle=bg;c.fillRect(0,0,100,100)
+  for(let n=0;n<7;n++){
+   let x=(key*37+61*n)%100,y=(key*19+n*n*17)%100
+   c.fillStyle=color+'26';c.beginPath();c.ellipse(x,y,4+n%5,3+n%3,key+n,0,tau);c.fill()
+   c.fillStyle=color+'55';c.font='14px system-ui';c.fillText(['≈','✿','◆','❄','⬡'][kind],x,y)
+  }
+  tiles.set(key,tile);return tile
+ }
+ function follow(p){camera.x=p.x-400;camera.y=p.y-250}
+ function steer(p,target,dt,speed){
+  let x=Number(!!(keys.d||keys.ArrowRight))-Number(!!(keys.a||keys.ArrowLeft))
+  let y=Number(!!(keys.s||keys.ArrowDown))-Number(!!(keys.w||keys.ArrowUp))
+  if(!x&&!y&&target){x=target.x-400;y=target.y-250;if(Math.hypot(x,y)<19)x=y=0}
+  let f=dt*speed/Math.max(target&&!keys.a&&!keys.w&&!keys.s&&!keys.d&&!keys.ArrowUp&&!keys.ArrowDown&&!keys.ArrowLeft&&!keys.ArrowRight?110:1,Math.hypot(x,y))
+  p.x=clamp(p.x+x*f,24,W-24);p.y=clamp(p.y+y*f,24,H-24);follow(p)
+ }
+ function ground(){
+  ctx.save();ctx.translate(-camera.x,-camera.y)
+  box(0,0,W,H,'#183735',30)
+  for(let i=Math.max(0,Math.floor(camera.x/100));i<Math.min(W/100,camera.x/100+9);i++)
+   for(let j=Math.max(0,Math.floor(camera.y/100));j<Math.min(H/100,camera.y/100+6);j++){
+    ctx.drawImage(paint(i,j),i*100,j*100,101,101)
+   }
+  for(let g of gates)if(g.i!==2){
+   line(g.x,g.y,W/2,H/2,58,'#ffe3ba12')
+   line(g.x,g.y,W/2,H/2,3,'#ffe3ba23')
+  }
+  for(let f of [...gates,...pools]){
+   let c=zones[f.i][2]
+   dot(f.x,f.y,84,c+'29');dot(f.x,f.y,64,c+'26')
+   for(let j=0;j<12;j++)dot(f.x+75*Math.cos(j*tau/12),f.y+75*Math.sin(j*tau/12),4,c)
+   txt('✦',f.x,f.y,42,c);txt(pools.includes(f)?"Healing pool":zones[f.i][0],f.x,f.y-104,19)
+  }
+ }
+ function map(p,enemies,drops){
+  ctx.restore()
+  box(653,51,138,101,'#080f1ee6',11)
+  function mark(o,r,c){dot(660+o.x*124/W,58+o.y*86/H,r,c)}
+  for(let f of pools)mark(f,2.5,white);for(let f of gates)mark(f,7,zones[f.i][2])
+  for(let e of enemies)mark(e,e.boss?4:2,pink)
+  for(let d of drops)mark(d,2,gold)
+  mark(p,5,ink);mark(p,3.5,white)
+ }
+ return {W,H,gates,pools,nearest,follow,steer,ground,map,origin:gates[start]}
+}
+
+// All rates are percentages. The field guide uses the same functions as combat.
+const grades=['Common','Unusual','Rare','Epic','Legendary','Mythic','Ultra','Super','Omega','Unique']
+const gradeColor=['#eeeeee','#84f48a','#68ccff','#cca1ff','#ffcc62','#ff8fbe','#62ffe2','#ff8b69','#e0e887','#f4adff']
+const fusionOdds=[100,90,80,68,55,43,32,22,14,0]
+const species=[[28, 7, 60, 8, 1, "Light poison"], [36, 8, 56, 8, 0, "Powerful contact"], [28, 7, 52, 7, 4, "Chain damage"], [35, 8, 54, 7, 2, "Slow on contact"], [38, 9, 48, 8, 3, "Small heal"], [40, 10, 48, 6, 0, "Bio field"], [45, 12, 52, 5, 4, "Void pulse"], [42, 11, 58, 5, 1, "Hel rush"], [32, 8, 49, 6, 2, "Sewer cloud"], [40, 11, 55, 5, 3, "Jurassic armor"]];
+function rankTable(level,wave,boss){
+ const base=Math.min(7,Math.floor((Math.max(level,wave)-1)/8)+(boss?1:0))
+ const weights=[6200,2300,900,360,150,60,20,7,2,1]
+ let odds=Array(10).fill(0)
+ weights.forEach((w,i)=>odds[Math.min(9,i+base)]+=w)
+ return odds
+}
+function rollRank(odds,roll=rand(10000)){
+ for(let i=0;i<10;i++)if((roll-=odds[i])<0)return i
+ return 9
+}
+function creature(k,t,wave=0,boss=false,variant=0){
+ const [hp,hit,speed,egg,seed]=species[k],w=Math.max(0,wave-1)
+ return {
+  hp:Math.round((hp+3*w+.12*w*w)*(1+.31*t+.055*t*t)*(boss?4.5:variant===1?1.8:1)),
+  hit:Math.round((hit+w*.65)*(1+.18*t)*(boss?1.8:1)),
+  speed:Math.round(Math.min(175,speed+5*t+w*2)*(variant===2?1.65:1)),
+  xp:Math.round((5+4*t+t*t)*(boss?5:variant?2:1)),
+  egg:Math.min(100,egg+3*t+(boss?35:variant?10:0)),
+  chance:Math.min(100,65+t*5+(boss?35:variant?15:0)),seed,amount:boss?5:variant?3:1
+ }
+}
+function petalDelay(k,t){return [.34,.46,.44,.75,.52,.62][k%6]*[1,.62,1.38,1.9,.81,2.55][Math.floor(k/6)]/(1+.06*t)}
+function petalArt(k,x,y,size,col,angle=0){
+ ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(size,size)
+ const polygon=pts=>{ctx.beginPath();for(let [a,b] of pts)ctx.lineTo(a,b);ctx.closePath();ctx.fillStyle=col;ctx.fill();ctx.lineWidth=1.7;ctx.strokeStyle=ink;ctx.stroke()}
+ const row=Math.floor(k/6);k%=6
+ if(row){for(let j=0;j<row+1;j++){ctx.rotate(tau/(row+1));polygon([[-4,-5],[0,-17],[4,-5]])}ctx.scale(.78,.78);col=['','#f5ffea','#ffe2ad','#d2faff','#ffddf0','#fff6bb'][row]}
+ if(k===0)polygon([[-11,-7],[15,0],[-11,7],[-6,0]])
+ if(k===1){dot(0,0,11,ink);dot(0,0,9,col);for(let i=0;i<3;i++)dot(4*Math.cos(i*tau/3),4*Math.sin(i*tau/3),2,ink)}
+ if(k===2)for(let i=0;i<3;i++){ctx.rotate(tau/3);polygon([[0,0],[-6,-8],[0,-14],[6,-8]])}
+ if(k===3){polygon([[0,-15],[9,-1],[0,7],[-9,-1]]);dot(0,3,10,col);dot(-3,1,3,white)}
+ if(k===4)polygon([[5,-15],[-10,2],[-2,2],[-6,15],[10,-3],[2,-3]])
+ if(k===5){polygon([[0,-15],[10,-2],[5,12],[-5,12],[-10,-2]]);line(0,-10,0,9,3,'#ad95df')}
+ ctx.restore()
+}
+function eggArt(x,y,c,size){ctx.save();ctx.translate(x,y);ctx.scale(size,size);ctx.beginPath();ctx.ellipse(0,0,13,17,0,0,tau);ctx.fillStyle='#fff5df';ctx.fill();dot(4,4,6,c);dot(-5,-3,4,c);dot(3,-10,2,c);ctx.restore()}
+function rollLoot(st,random=rand){const egg=random(100)<st.egg;const seeds=random(100)<st.chance?seq(st.amount,()=>random(100)<75?st.seed:5):[];return {egg,seeds}}
+
+// The playable roster uses eight representative creatures from each of the ten indexed regions.
+const mobNames=["ant hole", "baby fire ant", "Bubble", "baby termite", "arctic centipede", "atom", "alien", "boba", "acid bubble", "acid bubble", "Avocado", "beetle", "crab", "bush", "arctic spider", "bacteria", "alien digger", "bugatti", "baby rat", "ankylosaurus", "baby ant", "cactus", "electric eel", "dark ladybug", "arctic spider cave", "bacteriophage", "angel", "dragon", "bat", "bush", "bee", "cicada", "geyser", "evil centipede", "frost digger", "barrel", "black hole", "dragon nest", "bat cave", "dodo", "beekeeper", "desert centipede", "jellyfish", "firefly", "ice cube", "biologist", "cicada3301", "fire eel", "fly", "elasmosaurus", "centipede", "digger", "leech", "fly", "ice dragon", "cancer", "eye", "firestorm", "larva", "fern", "dandelion", "fire ant hole", "lily pad", "mantis", "ice hornet", "parasite", "ghost", "hel bee", "manhole", "diplodocus", "digger", "fossil", "pirate digger", "mushroom", "igloo", "red blood cell", "grave digger", "hel beekeeper", "mosquito", "fossil"];
+const mobBiome=k=>k%10
+const family=k=>Math.floor(k/10)
+const mobSkills=['Contact attack','Direct charge','Ranged burst','Hazard pulse','Armored support','Leaping movement','Radial volley','Low-health sprint']
+const mobTrait=k=>mobSkills[family(k)]
+for(let k=10;k<mobNames.length;k++){
+ const biome=mobBiome(k),f=family(k),base=species[biome]
+ species.push([base[0]+[0,-4,2,8,12,1,-6,17][f],base[1]+f,[0,74,58,34,40,90,49,38][f]+biome*2,9-f,6+(k-10)%30,base[5]])
+}
+function mobArt(e,c){
+ const {x,y,size:r,kind:k}=e,f=family(k),a=e.angle+clock
+ const h=mobBiome(k),dark=['#163e3b','#542536','#183b52','#23452f','#20394f','#1f463a','#2c2554','#512b34','#293646','#4a4830'][h],accent=['#b7f175','#ffc055','#65ddff','#a4df79','#f5ffff','#74e4c2','#b4a1ff','#ff966e','#9fc7ff','#ffd28a'][h]
+ const body=e.hit>.13?white:c,beat=Math.sin(clock*8+(e.angle||0))
+ ctx.save();ctx.translate(x,y);ctx.scale(r/16,r/16);ctx.lineCap='round'
+ function oval(x,y,w,h,color,angle=0,b=2){
+  ctx.beginPath();ctx.ellipse(x,y,w,h,angle,0,tau);ctx.fillStyle=color;ctx.fill()
+  if(b){ctx.lineWidth=b;ctx.strokeStyle=dark;ctx.stroke()}
+ }
+ oval(0,10,18,9,'#07192150',0,0)
+ ctx.rotate(.09*beat)
+ if(f===5)for(let j=5;j>0;j--)oval(Math.sin(clock*5-j*.8)*7,j*5,10-j,9-j,j%2?accent:c)
+ for(let d of [-1,1]){
+  if(f===2||f===6||k===2){
+   oval(15*d,-6,10,17,accent,d*(.7+beat*.29))
+   oval(15*d,7,8,11,c,-d*.74)
+   oval(19*d,-7,3+h*.45,5,body)
+  }else if(f===1){
+   oval(d*12,9+beat*3,6,11,accent,-d*.8)
+   oval(d*7,-14,4,11,body,d*.43)
+  }else if(f===3){
+   for(let j=0;j<4;j++){let t=j*.78+clock;oval(d*16*Math.cos(t),d*16*Math.sin(t),6,10,accent,t+1.57)}
+  }else if(f!==5){
+   for(let j=-1;j<=1;j++){
+    let x=d*(19-Math.abs(j)*3),y=j*10+beat*d*2
+    line(d*6,0,x,y,5,dark);oval(x,y,3,4,accent,d*.5)
+   }
+   if(f===4||h===1){line(4*d,-8,13*d,-21,3,dark);oval(13*d,-21,3,4,accent)}
+  }
+ }
+ oval(0,0,f===7?17:13,f===5?11:15,body)
+ if(f===7||f===4){oval(0,3,12,10,accent);oval(0,3,7,6,c)}
+ if(h===0)for(let d of [-1,1])oval(d*6,7,3,4,accent)
+ if(h===1||h===4)for(let j of [4,9])line(-10,j,10,j,3,dark)
+ if(h===2)oval(0,6,4,6,accent,.55)
+ if(h===3)for(let j=-1;j<=1;j++)oval(j*6,7,2,5,accent,j*.4)
+ for(let d of [-1,1]){oval(5.7*d,-5,4.3,5,white);dot(5.7*d,-4,2.8,ink);dot(5.7*d-1,-5,1,white)}
+ if(f===4)txt('+',0,6,14,white)
+ ctx.restore()
+}
+function slotsFor(level){return Math.min(12,5+Math.floor((level-1)/5))}
+function dayNumber(d=new Date()){return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000}
+function dailyPrize(p,today=dayNumber()){
+ if(p.lastDay>=today)return 'Already collected today'
+ p.streak=p.lastDay===today-1?p.streak+1:1;p.lastDay=today
+ const reward=2+Math.min(5,p.streak)
+ p.stars+=reward;p.bonus+=Math.min(12,p.streak*2)
+ return '+'+reward+' stars · Day '+p.streak
+}
+
+
+const ZORR_RARITIES=["Common", "Unusual", "Rare", "Epic", "Legendary", "Mythic", "Ultra", "Super", "Omega", "Unique"];
+const ZORR_MOB_ENTRIES=[{"name": "ant hole", "region": "Plains", "slug": "ant hole"}, {"name": "Avocado", "region": "Plains", "slug": "avocado"}, {"name": "baby ant", "region": "Plains", "slug": "baby ant"}, {"name": "bee", "region": "Plains", "slug": "bee"}, {"name": "beekeeper", "region": "Plains", "slug": "beekeeper"}, {"name": "centipede", "region": "Plains", "slug": "centipede"}, {"name": "dandelion", "region": "Plains", "slug": "dandelion"}, {"name": "digger", "region": "Plains", "slug": "digger"}, {"name": "hive", "region": "Plains", "slug": "hive"}, {"name": "hornet", "region": "Plains", "slug": "hornet"}, {"name": "ladybug", "region": "Plains", "slug": "ladybug"}, {"name": "queen ant", "region": "Plains", "slug": "queen ant"}, {"name": "queen bee", "region": "Plains", "slug": "queen bee"}, {"name": "rock", "region": "Plains", "slug": "rock"}, {"name": "soldier ant", "region": "Plains", "slug": "soldier ant"}, {"name": "spider", "region": "Plains", "slug": "spider"}, {"name": "sunflower", "region": "Plains", "slug": "sunflower"}, {"name": "worker ant", "region": "Plains", "slug": "worker ant"}, {"name": "baby fire ant", "region": "Desert", "slug": "baby fire ant"}, {"name": "beetle", "region": "Desert", "slug": "beetle"}, {"name": "cactus", "region": "Desert", "slug": "cactus"}, {"name": "cicada", "region": "Desert", "slug": "cicada"}, {"name": "desert centipede", "region": "Desert", "slug": "desert centipede"}, {"name": "digger", "region": "Desert", "slug": "digger"}, {"name": "fire ant hole", "region": "Desert", "slug": "fire ant hole"}, {"name": "fossil", "region": "Desert", "slug": "fossil"}, {"name": "nazar beetle", "region": "Desert", "slug": "nazar beetle"}, {"name": "palm tree", "region": "Desert", "slug": "palm tree"}, {"name": "queen fire ant", "region": "Desert", "slug": "queen fire ant"}, {"name": "rain frog", "region": "Desert", "slug": "rain frog"}, {"name": "rattlesnake", "region": "Desert", "slug": "rattlesnake"}, {"name": "sandstone", "region": "Desert", "slug": "sandstone"}, {"name": "sandstorm", "region": "Desert", "slug": "sandstorm"}, {"name": "scorpion", "region": "Desert", "slug": "scorpion"}, {"name": "shiny ladybug", "region": "Desert", "slug": "shiny ladybug"}, {"name": "soldier fire ant", "region": "Desert", "slug": "soldier fire ant"}, {"name": "tumbleweed", "region": "Desert", "slug": "tumbleweed"}, {"name": "worker fire ant", "region": "Desert", "slug": "worker fire ant"}, {"name": "Bubble", "region": "Ocean", "slug": "bubble"}, {"name": "crab", "region": "Ocean", "slug": "crab"}, {"name": "electric eel", "region": "Ocean", "slug": "electric eel"}, {"name": "geyser", "region": "Ocean", "slug": "geyser"}, {"name": "jellyfish", "region": "Ocean", "slug": "jellyfish"}, {"name": "leech", "region": "Ocean", "slug": "leech"}, {"name": "lily pad", "region": "Ocean", "slug": "lily pad"}, {"name": "pirate digger", "region": "Ocean", "slug": "pirate digger"}, {"name": "shark", "region": "Ocean", "slug": "shark"}, {"name": "shell", "region": "Ocean", "slug": "shell"}, {"name": "shipwreck", "region": "Ocean", "slug": "shipwreck"}, {"name": "sponge", "region": "Ocean", "slug": "sponge"}, {"name": "squid", "region": "Ocean", "slug": "squid"}, {"name": "turtle", "region": "Ocean", "slug": "turtle"}, {"name": "urchin", "region": "Ocean", "slug": "urchin"}, {"name": "waterspout", "region": "Ocean", "slug": "waterspout"}, {"name": "baby termite", "region": "Jungle", "slug": "baby termite"}, {"name": "bush", "region": "Jungle", "slug": "bush"}, {"name": "dark ladybug", "region": "Jungle", "slug": "dark ladybug"}, {"name": "evil centipede", "region": "Jungle", "slug": "evil centipede"}, {"name": "firefly", "region": "Jungle", "slug": "firefly"}, {"name": "fly", "region": "Jungle", "slug": "fly"}, {"name": "mantis", "region": "Jungle", "slug": "mantis"}, {"name": "mushroom", "region": "Jungle", "slug": "mushroom"}, {"name": "snail", "region": "Jungle", "slug": "snail"}, {"name": "snake", "region": "Jungle", "slug": "snake"}, {"name": "soldier termite", "region": "Jungle", "slug": "soldier termite"}, {"name": "spider", "region": "Jungle", "slug": "spider"}, {"name": "spider cave", "region": "Jungle", "slug": "spider cave"}, {"name": "spider digger", "region": "Jungle", "slug": "spider digger"}, {"name": "spider yoba", "region": "Jungle", "slug": "spider yoba"}, {"name": "pumpkin", "region": "Jungle", "slug": "pumpkin"}, {"name": "stickbug", "region": "Jungle", "slug": "stickbug"}, {"name": "termite digger", "region": "Jungle", "slug": "termite digger"}, {"name": "termite hole", "region": "Jungle", "slug": "termite hole"}, {"name": "termite overmind", "region": "Jungle", "slug": "termite overmind"}, {"name": "arctic centipede", "region": "Arctic", "slug": "arctic centipede"}, {"name": "arctic spider", "region": "Arctic", "slug": "arctic spider"}, {"name": "arctic spider cave", "region": "Arctic", "slug": "arctic spider cave"}, {"name": "frost digger", "region": "Arctic", "slug": "frost digger"}, {"name": "ice cube", "region": "Arctic", "slug": "ice cube"}, {"name": "ice dragon", "region": "Arctic", "slug": "ice dragon"}, {"name": "ice hornet", "region": "Arctic", "slug": "ice hornet"}, {"name": "igloo", "region": "Arctic", "slug": "igloo"}, {"name": "nuke", "region": "Arctic", "slug": "nuke"}, {"name": "snowbush", "region": "Arctic", "slug": "snowbush"}, {"name": "snowman", "region": "Arctic", "slug": "snowman"}, {"name": "snowstorm", "region": "Arctic", "slug": "snowstorm"}, {"name": "spider digger", "region": "Arctic", "slug": "spider digger"}, {"name": "spider yoba", "region": "Arctic", "slug": "spider yoba"}, {"name": "stalagmite", "region": "Arctic", "slug": "stalagmite"}, {"name": "tick", "region": "Arctic", "slug": "tick"}, {"name": "atom", "region": "Bio", "slug": "atom"}, {"name": "bacteria", "region": "Bio", "slug": "bacteria"}, {"name": "bacteriophage", "region": "Bio", "slug": "bacteriophage"}, {"name": "barrel", "region": "Bio", "slug": "barrel"}, {"name": "biologist", "region": "Bio", "slug": "biologist"}, {"name": "cancer", "region": "Bio", "slug": "cancer"}, {"name": "parasite", "region": "Bio", "slug": "parasite"}, {"name": "red blood cell", "region": "Bio", "slug": "red blood cell"}, {"name": "stem cell", "region": "Bio", "slug": "stem cell"}, {"name": "virus", "region": "Bio", "slug": "virus"}, {"name": "white blood cell", "region": "Bio", "slug": "white blood cell"}, {"name": "alien", "region": "Void", "slug": "alien"}, {"name": "alien digger", "region": "Void", "slug": "alien digger"}, {"name": "angel", "region": "Void", "slug": "angel"}, {"name": "black hole", "region": "Void", "slug": "black hole"}, {"name": "cicada3301", "region": "Void", "slug": "cicada3301"}, {"name": "eye", "region": "Void", "slug": "eye"}, {"name": "ghost", "region": "Void", "slug": "ghost"}, {"name": "grave digger", "region": "Void", "slug": "grave digger"}, {"name": "grave stone", "region": "Void", "slug": "grave stone"}, {"name": "illuminati", "region": "Void", "slug": "illuminati"}, {"name": "momy", "region": "Void", "slug": "momy"}, {"name": "rain frog", "region": "Void", "slug": "rain frog"}, {"name": "tesla coil", "region": "Void", "slug": "tesla coil"}, {"name": "troll", "region": "Void", "slug": "troll"}, {"name": "ufo", "region": "Void", "slug": "ufo"}, {"name": "unabomber", "region": "Void", "slug": "unabomber"}, {"name": "white hole", "region": "Void", "slug": "white hole"}, {"name": "zatan", "region": "Void", "slug": "zatan"}, {"name": "boba", "region": "Hel", "slug": "boba"}, {"name": "bugatti", "region": "Hel", "slug": "bugatti"}, {"name": "dragon", "region": "Hel", "slug": "dragon"}, {"name": "dragon nest", "region": "Hel", "slug": "dragon nest"}, {"name": "fire eel", "region": "Hel", "slug": "fire eel"}, {"name": "firestorm", "region": "Hel", "slug": "firestorm"}, {"name": "hel bee", "region": "Hel", "slug": "hel bee"}, {"name": "hel beekeeper", "region": "Hel", "slug": "hel beekeeper"}, {"name": "hel beetle", "region": "Hel", "slug": "hel beetle"}, {"name": "hel centipede", "region": "Hel", "slug": "hel centipede"}, {"name": "hel digger", "region": "Hel", "slug": "hel digger"}, {"name": "hel hive", "region": "Hel", "slug": "hel hive"}, {"name": "hel hornet", "region": "Hel", "slug": "hel hornet"}, {"name": "hel jellyfish", "region": "Hel", "slug": "hel jellyfish"}, {"name": "hel queen bee", "region": "Hel", "slug": "hel queen bee"}, {"name": "hel spider", "region": "Hel", "slug": "hel spider"}, {"name": "hel worm", "region": "Hel", "slug": "hel worm"}, {"name": "yoba", "region": "Hel", "slug": "yoba"}, {"name": "lamprey eel", "region": "Hel", "slug": "lamprey eel"}, {"name": "m28", "region": "Hel", "slug": "m28"}, {"name": "acid bubble", "region": "Sewers", "slug": "acid bubble"}, {"name": "baby rat", "region": "Sewers", "slug": "baby rat"}, {"name": "bat", "region": "Sewers", "slug": "bat"}, {"name": "bat cave", "region": "Sewers", "slug": "bat cave"}, {"name": "fly", "region": "Sewers", "slug": "fly"}, {"name": "larva", "region": "Sewers", "slug": "larva"}, {"name": "manhole", "region": "Sewers", "slug": "manhole"}, {"name": "mosquito", "region": "Sewers", "slug": "mosquito"}, {"name": "nazarlion", "region": "Sewers", "slug": "nazarlion"}, {"name": "poostorm", "region": "Sewers", "slug": "poostorm"}, {"name": "pooworm", "region": "Sewers", "slug": "pooworm"}, {"name": "rat", "region": "Sewers", "slug": "rat"}, {"name": "roach", "region": "Sewers", "slug": "roach"}, {"name": "silverfish", "region": "Sewers", "slug": "silverfish"}, {"name": "trash digger", "region": "Sewers", "slug": "trash digger"}, {"name": "trashcan", "region": "Sewers", "slug": "trashcan"}, {"name": "vampire digger", "region": "Sewers", "slug": "vampire digger"}, {"name": "acid bubble", "region": "Jurassic", "slug": "acid bubble"}, {"name": "ankylosaurus", "region": "Jurassic", "slug": "ankylosaurus"}, {"name": "bush", "region": "Jurassic", "slug": "bush"}, {"name": "dodo", "region": "Jurassic", "slug": "dodo"}, {"name": "elasmosaurus", "region": "Jurassic", "slug": "elasmosaurus"}, {"name": "fern", "region": "Jurassic", "slug": "fern"}, {"name": "diplodocus", "region": "Jurassic", "slug": "diplodocus"}, {"name": "fossil", "region": "Jurassic", "slug": "fossil"}, {"name": "meteor", "region": "Jurassic", "slug": "meteor"}, {"name": "nigersaurus", "region": "Jurassic", "slug": "nigersaurus"}, {"name": "pterodactyl", "region": "Jurassic", "slug": "pterodactyl"}, {"name": "stegosaurus", "region": "Jurassic", "slug": "stegosaurus"}, {"name": "tyrannosaurus", "region": "Jurassic", "slug": "tyrannosaurus"}];
+const ZORR_PETAL_ENTRIES=[{"name": "antennae", "region": "Plains", "slug": "antennae"}, {"name": "avocado", "region": "Plains", "slug": "avocado"}, {"name": "basic", "region": "Plains", "slug": "basic"}, {"name": "citron", "region": "Plains", "slug": "citron"}, {"name": "clover", "region": "Plains", "slug": "clover"}, {"name": "corn", "region": "Plains", "slug": "corn"}, {"name": "cutter", "region": "Plains", "slug": "cutter"}, {"name": "dandelion", "region": "Plains", "slug": "dandelion"}, {"name": "diamond", "region": "Plains", "slug": "diamond"}, {"name": "disc", "region": "Plains", "slug": "disc"}, {"name": "ears", "region": "Plains", "slug": "ears"}, {"name": "emerald", "region": "Plains", "slug": "emerald"}, {"name": "faster", "region": "Plains", "slug": "faster"}, {"name": "heavy", "region": "Plains", "slug": "heavy"}, {"name": "honey", "region": "Plains", "slug": "honey"}, {"name": "leaf", "region": "Plains", "slug": "leaf"}, {"name": "light", "region": "Plains", "slug": "light"}, {"name": "magic antennae", "region": "Plains", "slug": "magic antennae"}, {"name": "lightsaber", "region": "Plains", "slug": "lightsaber"}, {"name": "magic baby ant egg", "region": "Plains", "slug": "magic baby ant egg"}, {"name": "magic ladybug egg", "region": "Plains", "slug": "magic ladybug egg"}, {"name": "magic citron", "region": "Plains", "slug": "magic citron"}, {"name": "magic cutter", "region": "Plains", "slug": "magic cutter"}, {"name": "magic emerald", "region": "Plains", "slug": "magic emerald"}, {"name": "magic honey", "region": "Plains", "slug": "magic honey"}, {"name": "magic leaf", "region": "Plains", "slug": "magic leaf"}, {"name": "magic missile", "region": "Plains", "slug": "magic missile"}, {"name": "magic orange", "region": "Plains", "slug": "magic orange"}, {"name": "magic pea", "region": "Plains", "slug": "magic pea"}, {"name": "magic pollen", "region": "Plains", "slug": "magic pollen"}, {"name": "magic rock", "region": "Plains", "slug": "magic rock"}, {"name": "magic rock egg", "region": "Plains", "slug": "magic rock egg"}, {"name": "magic rocket", "region": "Plains", "slug": "magic rocket"}, {"name": "magic rose", "region": "Plains", "slug": "magic rose"}, {"name": "magic rubber", "region": "Plains", "slug": "magic rubber"}, {"name": "magic soil", "region": "Plains", "slug": "magic soil"}, {"name": "magic soldier ant egg", "region": "Plains", "slug": "magic soldier ant egg"}, {"name": "magic stinger", "region": "Plains", "slug": "magic stinger"}, {"name": "magic sunflower", "region": "Plains", "slug": "magic sunflower"}, {"name": "magic topaz", "region": "Plains", "slug": "magic topaz"}, {"name": "magic web", "region": "Plains", "slug": "magic web"}, {"name": "magic wing", "region": "Plains", "slug": "magic wing"}, {"name": "magnet", "region": "Plains", "slug": "magnet"}, {"name": "missile", "region": "Plains", "slug": "missile"}, {"name": "moon", "region": "Plains", "slug": "moon"}, {"name": "orange", "region": "Plains", "slug": "orange"}, {"name": "pea", "region": "Plains", "slug": "pea"}, {"name": "pollen", "region": "Plains", "slug": "pollen"}, {"name": "rice", "region": "Plains", "slug": "rice"}, {"name": "ring magnet", "region": "Plains", "slug": "ring magnet"}, {"name": "rock", "region": "Plains", "slug": "rock"}, {"name": "rocket", "region": "Plains", "slug": "rocket"}, {"name": "rose", "region": "Plains", "slug": "rose"}, {"name": "rubber", "region": "Plains", "slug": "rubber"}, {"name": "soil", "region": "Plains", "slug": "soil"}, {"name": "stinger", "region": "Plains", "slug": "stinger"}, {"name": "sunflower", "region": "Plains", "slug": "sunflower"}, {"name": "third eye", "region": "Plains", "slug": "third eye"}, {"name": "topaz", "region": "Plains", "slug": "topaz"}, {"name": "uranium", "region": "Plains", "slug": "uranium"}, {"name": "visaber", "region": "Plains", "slug": "visaber"}, {"name": "web", "region": "Plains", "slug": "web"}, {"name": "wing", "region": "Plains", "slug": "wing"}, {"name": "amethyst", "region": "Desert", "slug": "amethyst"}, {"name": "bandages", "region": "Desert", "slug": "bandages"}, {"name": "basic", "region": "Desert", "slug": "basic"}, {"name": "blood corn", "region": "Desert", "slug": "blood corn"}, {"name": "bone", "region": "Desert", "slug": "bone"}, {"name": "cactus", "region": "Desert", "slug": "cactus"}, {"name": "citron", "region": "Desert", "slug": "citron"}, {"name": "coconut", "region": "Desert", "slug": "coconut"}, {"name": "compass", "region": "Desert", "slug": "compass"}, {"name": "cross", "region": "Desert", "slug": "cross"}, {"name": "chargesheet", "region": "Desert", "slug": "chargesheet"}, {"name": "crystal leaf", "region": "Desert", "slug": "crystal leaf"}, {"name": "cutter", "region": "Desert", "slug": "cutter"}, {"name": "cyanide", "region": "Desert", "slug": "cyanide"}, {"name": "dahlia", "region": "Desert", "slug": "dahlia"}, {"name": "date", "region": "Desert", "slug": "date"}, {"name": "diamond", "region": "Desert", "slug": "diamond"}, {"name": "dice", "region": "Desert", "slug": "dice"}, {"name": "disc", "region": "Desert", "slug": "disc"}, {"name": "dizzy", "region": "Desert", "slug": "dizzy"}, {"name": "emerald", "region": "Desert", "slug": "emerald"}, {"name": "fang", "region": "Desert", "slug": "fang"}, {"name": "glass", "region": "Desert", "slug": "glass"}, {"name": "golden cactus", "region": "Desert", "slug": "golden cactus"}, {"name": "iris", "region": "Desert", "slug": "iris"}, {"name": "job application", "region": "Desert", "slug": "job application"}, {"name": "leaf", "region": "Desert", "slug": "leaf"}, {"name": "light", "region": "Desert", "slug": "light"}, {"name": "magic bone", "region": "Desert", "slug": "magic bone"}, {"name": "magic cactus", "region": "Desert", "slug": "magic cactus"}, {"name": "magic cutter", "region": "Desert", "slug": "magic cutter"}, {"name": "magic crystal leaf", "region": "Desert", "slug": "magic crystal leaf"}, {"name": "magic compass", "region": "Desert", "slug": "magic compass"}, {"name": "magic dahlia", "region": "Desert", "slug": "magic dahlia"}, {"name": "magic dice", "region": "Desert", "slug": "magic dice"}, {"name": "magic fang", "region": "Desert", "slug": "magic fang"}, {"name": "magic emerald", "region": "Desert", "slug": "magic emerald"}, {"name": "magic iris", "region": "Desert", "slug": "magic iris"}, {"name": "magic nazar", "region": "Desert", "slug": "magic nazar"}, {"name": "magic leaf", "region": "Desert", "slug": "magic leaf"}, {"name": "magic marble", "region": "Desert", "slug": "magic marble"}, {"name": "magic mimic", "region": "Desert", "slug": "magic mimic"}, {"name": "magic relic", "region": "Desert", "slug": "magic relic"}, {"name": "magic rock", "region": "Desert", "slug": "magic rock"}, {"name": "magic rose", "region": "Desert", "slug": "magic rose"}, {"name": "magic salt", "region": "Desert", "slug": "magic salt"}, {"name": "magic slime", "region": "Desert", "slug": "magic slime"}, {"name": "magic soil", "region": "Desert", "slug": "magic soil"}, {"name": "magic stick", "region": "Desert", "slug": "magic stick"}, {"name": "magic topaz", "region": "Desert", "slug": "magic topaz"}, {"name": "magic palm leaf", "region": "Desert", "slug": "magic palm leaf"}, {"name": "magic wing", "region": "Desert", "slug": "magic wing"}, {"name": "magic yggdrasil", "region": "Desert", "slug": "magic yggdrasil"}, {"name": "magnet", "region": "Desert", "slug": "magnet"}, {"name": "marble", "region": "Desert", "slug": "marble"}, {"name": "mimic", "region": "Desert", "slug": "mimic"}, {"name": "nazar", "region": "Desert", "slug": "nazar"}, {"name": "palm leaf", "region": "Desert", "slug": "palm leaf"}, {"name": "pincer", "region": "Desert", "slug": "pincer"}, {"name": "plank", "region": "Desert", "slug": "plank"}, {"name": "powder", "region": "Desert", "slug": "powder"}, {"name": "ring magnet", "region": "Desert", "slug": "ring magnet"}, {"name": "rock", "region": "Desert", "slug": "rock"}, {"name": "rose", "region": "Desert", "slug": "rose"}, {"name": "salt", "region": "Desert", "slug": "salt"}, {"name": "sand", "region": "Desert", "slug": "sand"}, {"name": "soil", "region": "Desert", "slug": "soil"}, {"name": "stick", "region": "Desert", "slug": "stick"}, {"name": "uranium", "region": "Desert", "slug": "uranium"}, {"name": "wind", "region": "Desert", "slug": "wind"}, {"name": "wing", "region": "Desert", "slug": "wing"}, {"name": "yggdrasil", "region": "Desert", "slug": "yggdrasil"}, {"name": "antennae", "region": "Ocean", "slug": "antennae"}, {"name": "bamboo", "region": "Ocean", "slug": "bamboo"}, {"name": "battery", "region": "Ocean", "slug": "battery"}, {"name": "bur", "region": "Ocean", "slug": "bur"}, {"name": "chilly", "region": "Ocean", "slug": "chilly"}, {"name": "citron", "region": "Ocean", "slug": "citron"}, {"name": "coffee", "region": "Ocean", "slug": "coffee"}, {"name": "corium", "region": "Ocean", "slug": "corium"}, {"name": "cotton", "region": "Ocean", "slug": "cotton"}, {"name": "cutter", "region": "Ocean", "slug": "cutter"}, {"name": "dahlia", "region": "Ocean", "slug": "dahlia"}, {"name": "disc", "region": "Ocean", "slug": "disc"}, {"name": "ears", "region": "Ocean", "slug": "ears"}, {"name": "emerald", "region": "Ocean", "slug": "emerald"}, {"name": "fang", "region": "Ocean", "slug": "fang"}, {"name": "faster", "region": "Ocean", "slug": "faster"}, {"name": "flower", "region": "Ocean", "slug": "flower"}, {"name": "gas", "region": "Ocean", "slug": "gas"}, {"name": "grapes", "region": "Ocean", "slug": "grapes"}, {"name": "iris", "region": "Ocean", "slug": "iris"}, {"name": "leaf", "region": "Ocean", "slug": "leaf"}, {"name": "light", "region": "Ocean", "slug": "light"}, {"name": "lightning", "region": "Ocean", "slug": "lightning"}, {"name": "lightsaber", "region": "Ocean", "slug": "lightsaber"}, {"name": "magic antennae", "region": "Ocean", "slug": "magic antennae"}, {"name": "magic battery", "region": "Ocean", "slug": "magic battery"}, {"name": "magic bur", "region": "Ocean", "slug": "magic bur"}, {"name": "magic cotton", "region": "Ocean", "slug": "magic cotton"}, {"name": "magic cutter", "region": "Ocean", "slug": "magic cutter"}, {"name": "magic citron", "region": "Ocean", "slug": "magic citron"}, {"name": "magic dahlia", "region": "Ocean", "slug": "magic dahlia"}, {"name": "magic emerald", "region": "Ocean", "slug": "magic emerald"}, {"name": "magic fang", "region": "Ocean", "slug": "magic fang"}, {"name": "magic gas", "region": "Ocean", "slug": "magic gas"}, {"name": "magic iris", "region": "Ocean", "slug": "magic iris"}, {"name": "magic leaf", "region": "Ocean", "slug": "magic leaf"}, {"name": "magic lightning", "region": "Ocean", "slug": "magic lightning"}, {"name": "magic pea", "region": "Ocean", "slug": "magic pea"}, {"name": "magic poo", "region": "Ocean", "slug": "magic poo"}, {"name": "magic pumpkin seed", "region": "Ocean", "slug": "magic pumpkin seed"}, {"name": "magic relic", "region": "Ocean", "slug": "magic relic"}, {"name": "magic rubber", "region": "Ocean", "slug": "magic rubber"}, {"name": "magic slime", "region": "Ocean", "slug": "magic slime"}, {"name": "magic soil", "region": "Ocean", "slug": "magic soil"}, {"name": "magic stick", "region": "Ocean", "slug": "magic stick"}, {"name": "magic tomato", "region": "Ocean", "slug": "magic tomato"}, {"name": "magic viper", "region": "Ocean", "slug": "magic viper"}, {"name": "magic web", "region": "Ocean", "slug": "magic web"}, {"name": "magic wing", "region": "Ocean", "slug": "magic wing"}, {"name": "magnet", "region": "Ocean", "slug": "magnet"}, {"name": "maple", "region": "Ocean", "slug": "maple"}, {"name": "mushroom", "region": "Ocean", "slug": "mushroom"}, {"name": "nitro", "region": "Ocean", "slug": "nitro"}, {"name": "pea", "region": "Ocean", "slug": "pea"}, {"name": "plank", "region": "Ocean", "slug": "plank"}, {"name": "poo", "region": "Ocean", "slug": "poo"}, {"name": "pumpkin seed", "region": "Ocean", "slug": "pumpkin seed"}, {"name": "relic", "region": "Ocean", "slug": "relic"}, {"name": "rice", "region": "Ocean", "slug": "rice"}, {"name": "ring magnet", "region": "Ocean", "slug": "ring magnet"}, {"name": "root", "region": "Ocean", "slug": "root"}, {"name": "rubber", "region": "Ocean", "slug": "rubber"}, {"name": "slime", "region": "Ocean", "slug": "slime"}, {"name": "snail", "region": "Ocean", "slug": "snail"}, {"name": "soil", "region": "Ocean", "slug": "soil"}, {"name": "stick", "region": "Ocean", "slug": "stick"}, {"name": "third eye", "region": "Ocean", "slug": "third eye"}, {"name": "tomato", "region": "Ocean", "slug": "tomato"}, {"name": "viper", "region": "Ocean", "slug": "viper"}, {"name": "visaber", "region": "Ocean", "slug": "visaber"}, {"name": "web", "region": "Ocean", "slug": "web"}, {"name": "wing", "region": "Ocean", "slug": "wing"}, {"name": "yin yang", "region": "Ocean", "slug": "yin yang"}, {"name": "antennae", "region": "Jungle", "slug": "antennae"}, {"name": "bamboo", "region": "Jungle", "slug": "bamboo"}, {"name": "battery", "region": "Jungle", "slug": "battery"}, {"name": "bur", "region": "Jungle", "slug": "bur"}, {"name": "chilly", "region": "Jungle", "slug": "chilly"}, {"name": "citron", "region": "Jungle", "slug": "citron"}, {"name": "coffee", "region": "Jungle", "slug": "coffee"}, {"name": "corium", "region": "Jungle", "slug": "corium"}, {"name": "cotton", "region": "Jungle", "slug": "cotton"}, {"name": "cutter", "region": "Jungle", "slug": "cutter"}, {"name": "dahlia", "region": "Jungle", "slug": "dahlia"}, {"name": "disc", "region": "Jungle", "slug": "disc"}, {"name": "ears", "region": "Jungle", "slug": "ears"}, {"name": "emerald", "region": "Jungle", "slug": "emerald"}, {"name": "fang", "region": "Jungle", "slug": "fang"}, {"name": "faster", "region": "Jungle", "slug": "faster"}, {"name": "flower", "region": "Jungle", "slug": "flower"}, {"name": "gas", "region": "Jungle", "slug": "gas"}, {"name": "grapes", "region": "Jungle", "slug": "grapes"}, {"name": "iris", "region": "Jungle", "slug": "iris"}, {"name": "leaf", "region": "Jungle", "slug": "leaf"}, {"name": "light", "region": "Jungle", "slug": "light"}, {"name": "lightning", "region": "Jungle", "slug": "lightning"}, {"name": "lightsaber", "region": "Jungle", "slug": "lightsaber"}, {"name": "magic antennae", "region": "Jungle", "slug": "magic antennae"}, {"name": "magic battery", "region": "Jungle", "slug": "magic battery"}, {"name": "magic bur", "region": "Jungle", "slug": "magic bur"}, {"name": "magic cotton", "region": "Jungle", "slug": "magic cotton"}, {"name": "magic cutter", "region": "Jungle", "slug": "magic cutter"}, {"name": "magic citron", "region": "Jungle", "slug": "magic citron"}, {"name": "magic dahlia", "region": "Jungle", "slug": "magic dahlia"}, {"name": "magic emerald", "region": "Jungle", "slug": "magic emerald"}, {"name": "magic fang", "region": "Jungle", "slug": "magic fang"}, {"name": "magic gas", "region": "Jungle", "slug": "magic gas"}, {"name": "magic iris", "region": "Jungle", "slug": "magic iris"}, {"name": "magic leaf", "region": "Jungle", "slug": "magic leaf"}, {"name": "magic lightning", "region": "Jungle", "slug": "magic lightning"}, {"name": "magic pea", "region": "Jungle", "slug": "magic pea"}, {"name": "magic poo", "region": "Jungle", "slug": "magic poo"}, {"name": "magic pumpkin seed", "region": "Jungle", "slug": "magic pumpkin seed"}, {"name": "magic relic", "region": "Jungle", "slug": "magic relic"}, {"name": "magic rubber", "region": "Jungle", "slug": "magic rubber"}, {"name": "magic slime", "region": "Jungle", "slug": "magic slime"}, {"name": "magic soil", "region": "Jungle", "slug": "magic soil"}, {"name": "magic stick", "region": "Jungle", "slug": "magic stick"}, {"name": "magic tomato", "region": "Jungle", "slug": "magic tomato"}, {"name": "magic viper", "region": "Jungle", "slug": "magic viper"}, {"name": "magic web", "region": "Jungle", "slug": "magic web"}, {"name": "magic wing", "region": "Jungle", "slug": "magic wing"}, {"name": "magnet", "region": "Jungle", "slug": "magnet"}, {"name": "maple", "region": "Jungle", "slug": "maple"}, {"name": "mushroom", "region": "Jungle", "slug": "mushroom"}, {"name": "nitro", "region": "Jungle", "slug": "nitro"}, {"name": "pea", "region": "Jungle", "slug": "pea"}, {"name": "plank", "region": "Jungle", "slug": "plank"}, {"name": "poo", "region": "Jungle", "slug": "poo"}, {"name": "pumpkin seed", "region": "Jungle", "slug": "pumpkin seed"}, {"name": "relic", "region": "Jungle", "slug": "relic"}, {"name": "rice", "region": "Jungle", "slug": "rice"}, {"name": "ring magnet", "region": "Jungle", "slug": "ring magnet"}, {"name": "root", "region": "Jungle", "slug": "root"}, {"name": "rubber", "region": "Jungle", "slug": "rubber"}, {"name": "slime", "region": "Jungle", "slug": "slime"}, {"name": "snail", "region": "Jungle", "slug": "snail"}, {"name": "soil", "region": "Jungle", "slug": "soil"}, {"name": "stick", "region": "Jungle", "slug": "stick"}, {"name": "third eye", "region": "Jungle", "slug": "third eye"}, {"name": "tomato", "region": "Jungle", "slug": "tomato"}, {"name": "viper", "region": "Jungle", "slug": "viper"}, {"name": "visaber", "region": "Jungle", "slug": "visaber"}, {"name": "web", "region": "Jungle", "slug": "web"}, {"name": "wing", "region": "Jungle", "slug": "wing"}, {"name": "yin yang", "region": "Jungle", "slug": "yin yang"}, {"name": "amethyst", "region": "Arctic", "slug": "amethyst"}, {"name": "antennae", "region": "Arctic", "slug": "antennae"}, {"name": "banana", "region": "Arctic", "slug": "banana"}, {"name": "blueberries", "region": "Arctic", "slug": "blueberries"}, {"name": "bone", "region": "Arctic", "slug": "bone"}, {"name": "carrot", "region": "Arctic", "slug": "carrot"}, {"name": "corium", "region": "Arctic", "slug": "corium"}, {"name": "cryo bomb", "region": "Arctic", "slug": "cryo bomb"}, {"name": "cutter", "region": "Arctic", "slug": "cutter"}, {"name": "disc", "region": "Arctic", "slug": "disc"}, {"name": "ears", "region": "Arctic", "slug": "ears"}, {"name": "electron missile", "region": "Arctic", "slug": "electron missile"}, {"name": "emerald", "region": "Arctic", "slug": "emerald"}, {"name": "fission", "region": "Arctic", "slug": "fission"}, {"name": "frost", "region": "Arctic", "slug": "frost"}, {"name": "frozen mark", "region": "Arctic", "slug": "frozen mark"}, {"name": "fusion", "region": "Arctic", "slug": "fusion"}, {"name": "holy water", "region": "Arctic", "slug": "holy water"}, {"name": "ice", "region": "Arctic", "slug": "ice"}, {"name": "ice rose", "region": "Arctic", "slug": "ice rose"}, {"name": "icicle", "region": "Arctic", "slug": "icicle"}, {"name": "leaf", "region": "Arctic", "slug": "leaf"}, {"name": "lightsaber", "region": "Arctic", "slug": "lightsaber"}, {"name": "magic antennae", "region": "Arctic", "slug": "magic antennae"}, {"name": "magic banana", "region": "Arctic", "slug": "magic banana"}, {"name": "magic blueberries", "region": "Arctic", "slug": "magic blueberries"}, {"name": "magic bone", "region": "Arctic", "slug": "magic bone"}, {"name": "magic cryo bomb", "region": "Arctic", "slug": "magic cryo bomb"}, {"name": "magic cutter", "region": "Arctic", "slug": "magic cutter"}, {"name": "magic electron missile", "region": "Arctic", "slug": "magic electron missile"}, {"name": "magic emerald", "region": "Arctic", "slug": "magic emerald"}, {"name": "magic fission", "region": "Arctic", "slug": "magic fission"}, {"name": "magic ice rose", "region": "Arctic", "slug": "magic ice rose"}, {"name": "magic leaf", "region": "Arctic", "slug": "magic leaf"}, {"name": "magic mark", "region": "Arctic", "slug": "magic mark"}, {"name": "magic mimic", "region": "Arctic", "slug": "magic mimic"}, {"name": "magic rock", "region": "Arctic", "slug": "magic rock"}, {"name": "magic rubber", "region": "Arctic", "slug": "magic rubber"}, {"name": "magic ruby", "region": "Arctic", "slug": "magic ruby"}, {"name": "magic sapphire", "region": "Arctic", "slug": "magic sapphire"}, {"name": "magic splitter", "region": "Arctic", "slug": "magic splitter"}, {"name": "magic stick", "region": "Arctic", "slug": "magic stick"}, {"name": "magic web", "region": "Arctic", "slug": "magic web"}, {"name": "mimic", "region": "Arctic", "slug": "mimic"}, {"name": "nitro", "region": "Arctic", "slug": "nitro"}, {"name": "nitrogen", "region": "Arctic", "slug": "nitrogen"}, {"name": "nuke", "region": "Arctic", "slug": "nuke"}, {"name": "pinecone", "region": "Arctic", "slug": "pinecone"}, {"name": "plutonium", "region": "Arctic", "slug": "plutonium"}, {"name": "rock", "region": "Arctic", "slug": "rock"}, {"name": "root", "region": "Arctic", "slug": "root"}, {"name": "rubber", "region": "Arctic", "slug": "rubber"}, {"name": "ruby", "region": "Arctic", "slug": "ruby"}, {"name": "sapphire", "region": "Arctic", "slug": "sapphire"}, {"name": "snowball", "region": "Arctic", "slug": "snowball"}, {"name": "snowflake", "region": "Arctic", "slug": "snowflake"}, {"name": "splitter", "region": "Arctic", "slug": "splitter"}, {"name": "stick", "region": "Arctic", "slug": "stick"}, {"name": "third eye", "region": "Arctic", "slug": "third eye"}, {"name": "uranium", "region": "Arctic", "slug": "uranium"}, {"name": "visaber", "region": "Arctic", "slug": "visaber"}, {"name": "web", "region": "Arctic", "slug": "web"}, {"name": "acid", "region": "Bio", "slug": "acid"}, {"name": "acid bomb", "region": "Bio", "slug": "acid bomb"}, {"name": "antibody", "region": "Bio", "slug": "antibody"}, {"name": "blood", "region": "Bio", "slug": "blood"}, {"name": "bomb", "region": "Bio", "slug": "bomb"}, {"name": "cancer", "region": "Bio", "slug": "cancer"}, {"name": "chargesheet", "region": "Bio", "slug": "chargesheet"}, {"name": "chloroplast", "region": "Bio", "slug": "chloroplast"}, {"name": "chromosome", "region": "Bio", "slug": "chromosome"}, {"name": "coordinate", "region": "Bio", "slug": "coordinate"}, {"name": "cutter", "region": "Bio", "slug": "cutter"}, {"name": "cyanide pill", "region": "Bio", "slug": "cyanide pill"}, {"name": "diamond", "region": "Bio", "slug": "diamond"}, {"name": "disc", "region": "Bio", "slug": "disc"}, {"name": "dna", "region": "Bio", "slug": "dna"}, {"name": "electron missile", "region": "Bio", "slug": "electron missile"}, {"name": "glass", "region": "Bio", "slug": "glass"}, {"name": "hemoglobin", "region": "Bio", "slug": "hemoglobin"}, {"name": "iodine", "region": "Bio", "slug": "iodine"}, {"name": "iris", "region": "Bio", "slug": "iris"}, {"name": "job application", "region": "Bio", "slug": "job application"}, {"name": "lotus", "region": "Bio", "slug": "lotus"}, {"name": "magic bomb", "region": "Bio", "slug": "magic bomb"}, {"name": "magic cancer", "region": "Bio", "slug": "magic cancer"}, {"name": "magic chromosome", "region": "Bio", "slug": "magic chromosome"}, {"name": "magic cutter", "region": "Bio", "slug": "magic cutter"}, {"name": "magic dna", "region": "Bio", "slug": "magic dna"}, {"name": "magic electron missile", "region": "Bio", "slug": "magic electron missile"}, {"name": "magic hemoglobin", "region": "Bio", "slug": "magic hemoglobin"}, {"name": "magic iodine", "region": "Bio", "slug": "magic iodine"}, {"name": "magic iris", "region": "Bio", "slug": "magic iris"}, {"name": "magic opal", "region": "Bio", "slug": "magic opal"}, {"name": "opal", "region": "Bio", "slug": "opal"}, {"name": "oxygen", "region": "Bio", "slug": "oxygen"}, {"name": "pill", "region": "Bio", "slug": "pill"}, {"name": "rna", "region": "Bio", "slug": "rna"}, {"name": "stem cell", "region": "Bio", "slug": "stem cell"}, {"name": "sugar", "region": "Bio", "slug": "sugar"}, {"name": "uranium", "region": "Bio", "slug": "uranium"}, {"name": "air", "region": "Void", "slug": "air"}, {"name": "antimatter", "region": "Void", "slug": "antimatter"}, {"name": "attractor", "region": "Void", "slug": "attractor"}, {"name": "balloon", "region": "Void", "slug": "balloon"}, {"name": "battery", "region": "Void", "slug": "battery"}, {"name": "blood scythe", "region": "Void", "slug": "blood scythe"}, {"name": "bomb", "region": "Void", "slug": "bomb"}, {"name": "capacitor", "region": "Void", "slug": "capacitor"}, {"name": "comb", "region": "Void", "slug": "comb"}, {"name": "copper rod", "region": "Void", "slug": "copper rod"}, {"name": "corium", "region": "Void", "slug": "corium"}, {"name": "corruption", "region": "Void", "slug": "corruption"}, {"name": "cross", "region": "Void", "slug": "cross"}, {"name": "cryo bomb", "region": "Void", "slug": "cryo bomb"}, {"name": "cutter", "region": "Void", "slug": "cutter"}, {"name": "cyanide", "region": "Void", "slug": "cyanide"}, {"name": "dark matter", "region": "Void", "slug": "dark matter"}, {"name": "dice", "region": "Void", "slug": "dice"}, {"name": "disc", "region": "Void", "slug": "disc"}, {"name": "dizzy", "region": "Void", "slug": "dizzy"}, {"name": "dvd", "region": "Void", "slug": "dvd"}, {"name": "elemental", "region": "Void", "slug": "elemental"}, {"name": "eyeball", "region": "Void", "slug": "eyeball"}, {"name": "fan", "region": "Void", "slug": "fan"}, {"name": "fire", "region": "Void", "slug": "fire"}, {"name": "fire bomb", "region": "Void", "slug": "fire bomb"}, {"name": "gamma ray", "region": "Void", "slug": "gamma ray"}, {"name": "gunpowder", "region": "Void", "slug": "gunpowder"}, {"name": "halo", "region": "Void", "slug": "halo"}, {"name": "hexagram", "region": "Void", "slug": "hexagram"}, {"name": "horn", "region": "Void", "slug": "horn"}, {"name": "kitty", "region": "Void", "slug": "kitty"}, {"name": "knife", "region": "Void", "slug": "knife"}, {"name": "landmine", "region": "Void", "slug": "landmine"}, {"name": "laser", "region": "Void", "slug": "laser"}, {"name": "lightning", "region": "Void", "slug": "lightning"}, {"name": "lithium", "region": "Void", "slug": "lithium"}, {"name": "magic air", "region": "Void", "slug": "magic air"}, {"name": "magic antimatter", "region": "Void", "slug": "magic antimatter"}, {"name": "magic balloon", "region": "Void", "slug": "magic balloon"}, {"name": "magic battery", "region": "Void", "slug": "magic battery"}, {"name": "magic blood scythe", "region": "Void", "slug": "magic blood scythe"}, {"name": "magic bomb", "region": "Void", "slug": "magic bomb"}, {"name": "magic copper rod", "region": "Void", "slug": "magic copper rod"}, {"name": "magic corruption", "region": "Void", "slug": "magic corruption"}, {"name": "magic cryo bomb", "region": "Void", "slug": "magic cryo bomb"}, {"name": "magic cutter", "region": "Void", "slug": "magic cutter"}, {"name": "magic dice", "region": "Void", "slug": "magic dice"}, {"name": "magic fire", "region": "Void", "slug": "magic fire"}, {"name": "magic fire bomb", "region": "Void", "slug": "magic fire bomb"}, {"name": "magic gunpowder", "region": "Void", "slug": "magic gunpowder"}, {"name": "magic halo", "region": "Void", "slug": "magic halo"}, {"name": "magic lightning", "region": "Void", "slug": "magic lightning"}, {"name": "magic mark", "region": "Void", "slug": "magic mark"}, {"name": "magic nut", "region": "Void", "slug": "magic nut"}, {"name": "magic opal", "region": "Void", "slug": "magic opal"}, {"name": "magic pipe bomb", "region": "Void", "slug": "magic pipe bomb"}, {"name": "magic relativity", "region": "Void", "slug": "magic relativity"}, {"name": "magic rock", "region": "Void", "slug": "magic rock"}, {"name": "magic scythe", "region": "Void", "slug": "magic scythe"}, {"name": "magic shovel", "region": "Void", "slug": "magic shovel"}, {"name": "magic singularity", "region": "Void", "slug": "magic singularity"}, {"name": "magic slime", "region": "Void", "slug": "magic slime"}, {"name": "magic stardust", "region": "Void", "slug": "magic stardust"}, {"name": "magic trident", "region": "Void", "slug": "magic trident"}, {"name": "magic wing", "region": "Void", "slug": "magic wing"}, {"name": "magic zodiac", "region": "Void", "slug": "magic zodiac"}, {"name": "mark", "region": "Void", "slug": "mark"}, {"name": "mask", "region": "Void", "slug": "mask"}, {"name": "mirror", "region": "Void", "slug": "mirror"}, {"name": "nut", "region": "Void", "slug": "nut"}, {"name": "opal", "region": "Void", "slug": "opal"}, {"name": "orb", "region": "Void", "slug": "orb"}, {"name": "paranormal goggles", "region": "Void", "slug": "paranormal goggles"}, {"name": "pipe bomb", "region": "Void", "slug": "pipe bomb"}, {"name": "plasma", "region": "Void", "slug": "plasma"}, {"name": "powder", "region": "Void", "slug": "powder"}, {"name": "quantum", "region": "Void", "slug": "quantum"}, {"name": "relativity", "region": "Void", "slug": "relativity"}, {"name": "ring", "region": "Void", "slug": "ring"}, {"name": "rock", "region": "Void", "slug": "rock"}, {"name": "sad", "region": "Void", "slug": "sad"}, {"name": "sand", "region": "Void", "slug": "sand"}, {"name": "scar", "region": "Void", "slug": "scar"}, {"name": "schizo", "region": "Void", "slug": "schizo"}, {"name": "scythe", "region": "Void", "slug": "scythe"}, {"name": "shovel", "region": "Void", "slug": "shovel"}, {"name": "singularity", "region": "Void", "slug": "singularity"}, {"name": "slime", "region": "Void", "slug": "slime"}, {"name": "soap", "region": "Void", "slug": "soap"}, {"name": "stardust", "region": "Void", "slug": "stardust"}, {"name": "third eye", "region": "Void", "slug": "third eye"}, {"name": "thorn", "region": "Void", "slug": "thorn"}, {"name": "triangle", "region": "Void", "slug": "triangle"}, {"name": "trident", "region": "Void", "slug": "trident"}, {"name": "void mark", "region": "Void", "slug": "void mark"}, {"name": "zodiac", "region": "Void", "slug": "zodiac"}, {"name": "boba", "region": "Hel", "slug": "boba"}, {"name": "bugatti", "region": "Hel", "slug": "bugatti"}, {"name": "dragon", "region": "Hel", "slug": "dragon"}, {"name": "dragon nest", "region": "Hel", "slug": "dragon nest"}, {"name": "fire eel", "region": "Hel", "slug": "fire eel"}, {"name": "firestorm", "region": "Hel", "slug": "firestorm"}, {"name": "hel bee", "region": "Hel", "slug": "hel bee"}, {"name": "hel beekeeper", "region": "Hel", "slug": "hel beekeeper"}, {"name": "hel beetle", "region": "Hel", "slug": "hel beetle"}, {"name": "hel centipede", "region": "Hel", "slug": "hel centipede"}, {"name": "hel digger", "region": "Hel", "slug": "hel digger"}, {"name": "hel hive", "region": "Hel", "slug": "hel hive"}, {"name": "hel hornet", "region": "Hel", "slug": "hel hornet"}, {"name": "hel jellyfish", "region": "Hel", "slug": "hel jellyfish"}, {"name": "hel queen bee", "region": "Hel", "slug": "hel queen bee"}, {"name": "hel spider", "region": "Hel", "slug": "hel spider"}, {"name": "hel worm", "region": "Hel", "slug": "hel worm"}, {"name": "yoba", "region": "Hel", "slug": "yoba"}, {"name": "lamprey eel", "region": "Hel", "slug": "lamprey eel"}, {"name": "m28", "region": "Hel", "slug": "m28"}, {"name": "acid", "region": "Sewers", "slug": "acid"}, {"name": "acid bubble", "region": "Sewers", "slug": "acid bubble"}, {"name": "baby rat", "region": "Sewers", "slug": "baby rat"}, {"name": "bat", "region": "Sewers", "slug": "bat"}, {"name": "blood", "region": "Sewers", "slug": "blood"}, {"name": "fly", "region": "Sewers", "slug": "fly"}, {"name": "larva", "region": "Sewers", "slug": "larva"}, {"name": "manhole", "region": "Sewers", "slug": "manhole"}, {"name": "mosquito", "region": "Sewers", "slug": "mosquito"}, {"name": "nazarlion", "region": "Sewers", "slug": "nazarlion"}, {"name": "poo", "region": "Sewers", "slug": "poo"}, {"name": "poostorm", "region": "Sewers", "slug": "poostorm"}, {"name": "pooworm", "region": "Sewers", "slug": "pooworm"}, {"name": "rat", "region": "Sewers", "slug": "rat"}, {"name": "roach", "region": "Sewers", "slug": "roach"}, {"name": "silverfish", "region": "Sewers", "slug": "silverfish"}, {"name": "trash", "region": "Sewers", "slug": "trash"}, {"name": "trash digger", "region": "Sewers", "slug": "trash digger"}, {"name": "trashcan", "region": "Sewers", "slug": "trashcan"}, {"name": "vampire digger", "region": "Sewers", "slug": "vampire digger"}, {"name": "acid bubble", "region": "Jurassic", "slug": "acid bubble"}, {"name": "ankylosaurus", "region": "Jurassic", "slug": "ankylosaurus"}, {"name": "bush", "region": "Jurassic", "slug": "bush"}, {"name": "dodo", "region": "Jurassic", "slug": "dodo"}, {"name": "elasmosaurus", "region": "Jurassic", "slug": "elasmosaurus"}, {"name": "fern", "region": "Jurassic", "slug": "fern"}, {"name": "diplodocus", "region": "Jurassic", "slug": "diplodocus"}, {"name": "fossil", "region": "Jurassic", "slug": "fossil"}, {"name": "meteor", "region": "Jurassic", "slug": "meteor"}, {"name": "nigersaurus", "region": "Jurassic", "slug": "nigersaurus"}, {"name": "pterodactyl", "region": "Jurassic", "slug": "pterodactyl"}, {"name": "stegosaurus", "region": "Jurassic", "slug": "stegosaurus"}, {"name": "tyrannosaurus", "region": "Jurassic", "slug": "tyrannosaurus"}];
+const ZORR_MOB_STATS={"baby ant":{"columns":["Health","Damage","Armor"],"rows":[["Common",25,10,0.2],["Unusual",93.75,30,0.6],["Rare",337.5,90,1.8],["Epic",1350,270,5.4],["Legendary",10125,810,16.2],["Mythic",60750,2430,48.6],["Ultra",911250,7290,145.8],["Super",10935000,21870,437.4],["Omega",164025000,65610,1312.2],["Unique",12301875000,196830,3936.6]]},"baby fire ant":{"columns":["Health","Damage","Armor"],"rows":[["Common",25,10,0.2],["Unusual",93.75,30,0.6],["Rare",337.5,90,1.8],["Epic",1350,270,5.4],["Legendary",10125,810,16.2],["Mythic",60750,2430,48.6],["Ultra",911250,7290,145.8],["Super",10935000,21870,437.4],["Omega",164025000,65610,1312.2],["Unique",12301875000,196830,3936.6]]},"centipede":{"columns":["Health","Damage","Armor"],"rows":[["Common",25,10,0.2],["Unusual",93.75,30,0.6],["Rare",337.5,90,1.8],["Epic",1350,270,5.4],["Legendary",10125,810,16.2],["Mythic",60750,2430,48.6],["Ultra",911250,7290,145.8],["Super",10935000,21870,437.4],["Omega",164025000,65610,1312.2],["Unique",12301875000,196830,3936.6]]},"beetle":{"columns":["Health","Damage","Armor"],"rows":[["Common",100,30,0.2],["Unusual",375,90,0.6],["Rare",1350,270,1.8],["Epic",5400,810,5.4],["Legendary",40500,2430,16.2],["Mythic",243000,7290,48.6],["Ultra",3645000,21870,145.8],["Super",43740000,65610,437.4],["Omega",656100000,196830,1312.2],["Unique",49207500000,590490,3936.6]]},"alien":{"columns":["Health","Damage","Armor","Telepathic damage"],"rows":[["Common",420,42,0.2,45],["Unusual",1575,126,0.6,135],["Rare",5670,378,1.8,405],["Epic",22680,1134,5.4,1215],["Legendary",170100,3402,16.2,3645],["Mythic",1020600,10206,48.6,10935],["Ultra",15309000,30618,145.8,32805],["Super",183708000,91854,437.4,98415],["Omega",2755620000,275562,1312.2,295245],["Unique",206671500000,826686,3936.6,885735]]},"angel":{"columns":["Health","Damage","Armor","Telepathic damage"],"rows":[["Common",999,25,0.5,120],["Unusual",3746.25,75,1.5,360],["Rare",13486.5,225,4.5,1080],["Epic",53946,675,13.5,3240],["Legendary",404595,2025,40.5,9720],["Mythic",2427570,6075,121.5,29160],["Ultra",36413550,18225,364.5,87480],["Super",436962600,54675,1093.5,262440],["Omega",6554439000,164025,3280.5,787320],["Unique",491582925000,492075,9841.5,2361960]]},"arctic centipede":{"columns":["Health","Damage","Armor"],"rows":[["Common",30,15,0.6],["Unusual",112.5,45,1.8],["Rare",405,135,5.4],["Epic",1620,405,16.2],["Legendary",12150,1215,48.6],["Mythic",72900,3645,145.8],["Ultra",1093500,10935,437.4],["Super",13122000,32805,1312.2],["Omega",196830000,98415,3936.6],["Unique",14762250000,295245,11809.8]]},"barrel":{"columns":["Health","Damage","Armor","Telepathic damage","Telepathic poison"],"rows":[["Common",300,30,0.5,20,75],["Unusual",1125,90,1.5,60,225],["Rare",4050,270,4.5,180,675],["Epic",16200,810,13.5,540,2025],["Legendary",121500,2430,40.5,1620,6075],["Mythic",729000,7290,121.5,4860,18225],["Ultra",10935000,21870,364.5,14580,54675],["Super",131220000,65610,1093.5,43740,164025],["Omega",1968300000,196830,3280.5,131220,492075],["Unique",147622500000,590490,9841.5,393660,1476225]]},"ant hole":{"columns":["Health","Damage","Armor"],"rows":[["Common",750,10,0.3],["Unusual",2812.5,30,0.9],["Rare",10125,90,2.7],["Epic",40500,270,8.1],["Legendary",303750,810,24.3],["Mythic",1822500,2430,72.9],["Ultra",27337500,7290,218.7],["Super",328050000,21870,656.1],["Omega",4920750000,65610,1968.3],["Unique",369056250000,196830,5904.9]]},"digger":{"columns":["Health","Damage","Armor"],"rows":[["Common",190,150,0.5],["Unusual",712.5,450,1.5],["Rare",2565,1350,4.5],["Epic",10260,4050,13.5],["Legendary",76950,12150,40.5],["Mythic",461700,36450,121.5],["Ultra",6925500,109350,364.5],["Super",83106000,328050,1093.5],["Omega",1246590000,984150,3280.5],["Unique",93494250000,2952450,9841.5]]},"arctic spider":{"columns":["Health","Damage","Poison","Armor"],"rows":[["Common",35,25,5,0.6],["Unusual",131.25,75,15,1.8],["Rare",472.5,225,45,5.4],["Epic",1890,675,135,16.2],["Legendary",14175,2025,405,48.6],["Mythic",85050,6075,1215,145.8],["Ultra",1275750,18225,3645,437.4],["Super",15309000,54675,10935,1312.2],["Omega",229635000,164025,32805,3936.6],["Unique",17222625000,492075,98415,11809.8]]},"bee":{"columns":["Health","Damage","Armor"],"rows":[["Common",50,50,0.2],["Unusual",187.5,150,0.6],["Rare",675,450,1.8],["Epic",2700,1350,5.4],["Legendary",20250,4050,16.2],["Mythic",121500,12150,48.6],["Ultra",1822500,36450,145.8],["Super",21870000,109350,437.4],["Omega",328050000,328050,1312.2],["Unique",24603750000,984150,3936.6]]}};
+const ZORR_PETAL_STATS={"citron":{"columns":["Damage","Health","Extra petal size","Reload"],"rows":[["Common",1,5,5,"1s"],["Unusual",3,15,6,"1s"],["Rare",9,45,9,"1s"],["Epic",27,135,14,"1s"],["Legendary",81,405,21,"1s"],["Mythic",243,1215,30,"1s"],["Ultra",729,3645,41,"1s"],["Super",2187,10935,54,"1s"],["Omega",19683,98415,109,"1s"],["Unique",59049,295245,166,"1s"]]},"topaz":{"columns":["Damage","Health","Flower armor","Reload"],"rows":[["Common",6,6,5,"1s"],["Unusual",18,18,5,"1s"],["Rare",54,54,5,"1s"],["Epic",162,162,5,"1s"],["Legendary",486,486,5,"1s"],["Mythic",1458,1458,5,"1s"],["Ultra",4374,4374,5,"1s"],["Super",13122,13122,5,"1s"],["Omega",118098,118098,5,"1s"],["Unique",354294,354294,5,"1s"]]},"opal":{"columns":["Reload","Health","Damage","Armor","Petal critical"],"rows":[["Common","2s",5,10,2.5,"1.5x @ 8.33%"],["Unusual","2s",15,30,7.5,"1.69x @ 9.09%"],["Rare","2s",45,90,22.5,"1.88x @ 10%"],["Epic","2s",135,270,67.5,"2.06x @ 11.11%"],["Legendary","2s",405,810,202.5,"2.25x @ 12.5%"],["Mythic","2s",1215,2430,607.5,"2.44x @ 14.29%"],["Ultra","2s",3645,7290,1822.5,"2.63x @ 16.67%"],["Super","2s",10935,21870,5467.5,"2.81x @ 20%"],["Omega","2s",98415,196830,49207.5,"3x @ 25%"],["Unique","2s",295245,590490,147622.5,"3.19x @ 33.33%"]]},"pea":{"columns":["Health","Damage","Armor","Count","Projectile speed","Reload"],"rows":[["Common",5,100,3,4,10,"1s + 0.5s"],["Unusual",15,300,9,4,10,"1s + 0.5s"],["Rare",45,900,27,4,10,"1s + 0.5s"],["Epic",135,2700,81,4,10,"1s + 0.5s"],["Legendary",405,8100,243,4,10,"1s + 0.5s"],["Mythic",1215,24300,729,4,10,"1s + 0.5s"],["Ultra",3645,72900,2187,4,10,"1s + 0.5s"],["Super",10935,218700,6561,4,10,"1s + 0.5s"],["Omega",98415,1968300,59049,4,10,"1s + 0.5s"],["Unique",295245,5904900,177147,4,10,"1s + 0.5s"]]},"snowball":{"columns":["Health","Damage","Reload"],"rows":[["Common",10,45,"1s + 0.5s"],["Unusual",30,135,"1s + 0.5s"],["Rare",90,405,"1s + 0.5s"],["Epic",270,1215,"1s + 0.5s"],["Legendary",810,3645,"1s + 0.5s"],["Mythic",2430,10935,"1s + 0.5s"],["Ultra",7290,32805,"1s + 0.5s"],["Super",21870,98415,"1s + 0.5s"],["Omega",196830,885735,"1s + 0.5s"],["Unique",590490,2657205,"1s + 0.5s"]]},"cactus":{"columns":["Health","Damage","Extra flower health","Reload"],"rows":[["Common",25,80,80,"1.5s"],["Unusual",75,240,240,"1.5s"],["Rare",225,720,720,"1.5s"],["Epic",675,2160,2160,"1.5s"],["Legendary",2025,6480,6480,"1.5s"],["Mythic",6075,19440,19440,"1.5s"],["Ultra",18225,58320,58320,"1.5s"],["Super",54675,174960,174960,"1.5s"],["Omega",492075,1574640,1574640,"1.5s"],["Unique",1476225,4723920,4723920,"1.5s"]]},"palm leaf":{"columns":["Health","Damage","Passive heal","Passive shield","Reload"],"rows":[["Common",20,20,"2 HP/s","2 HP/s","1.5s"],["Unusual",60,60,"6 HP/s","6 HP/s","1.5s"],["Rare",180,180,"18 HP/s","18 HP/s","1.5s"],["Epic",540,540,"54 HP/s","54 HP/s","1.5s"],["Legendary",1620,1620,"162 HP/s","162 HP/s","1.5s"],["Mythic",4860,4860,"486 HP/s","486 HP/s","1.5s"],["Ultra",14580,14580,"1458 HP/s","1458 HP/s","1.5s"],["Super",43740,43740,"4374 HP/s","4374 HP/s","1.5s"],["Omega",393660,393660,"39366 HP/s","39366 HP/s","1.5s"],["Unique",1180980,1180980,"118098 HP/s","118098 HP/s","1.5s"]]},"flower":{"columns":["Health","Poison","Armor","Nominal reload"],"rows":[["Common",100,2500,-5,"69420s"],["Unusual",300,7500,-15,"69420s"],["Rare",900,22500,-45,"69420s"],["Epic",2700,67500,-135,"69420s"],["Legendary",8100,202500,-405,"69420s"],["Mythic",24300,607500,-1215,"69420s"],["Ultra",72900,1822500,-3645,"69420s"],["Super",218700,5467500,-10935,"69420s"],["Omega",1968300,49207500,-98415,"69420s"],["Unique",5904900,147622500,-295245,"69420s"]]},"proboscis":{"columns":["Health","Damage","Damage healed","Projectile speed","Reload"],"rows":[["Common",1,80,30,25,"1.5s + 0.5s"],["Unusual",3,240,90,25,"1.5s + 0.5s"],["Rare",9,720,270,25,"1.5s + 0.5s"],["Epic",27,2160,810,25,"1.5s + 0.5s"],["Legendary",81,6480,2430,25,"1.5s + 0.5s"],["Mythic",243,19440,7290,25,"1.5s + 0.5s"],["Ultra",729,58320,21870,25,"1.5s + 0.5s"],["Super",2187,174960,65610,25,"1.5s + 0.5s"],["Omega",19683,1574640,393660,25,"1.5s + 0.5s"],["Unique",59049,4723920,1180980,25,"1.5s + 0.5s"]]},"amethyst":{"columns":["Damage","Health","Armor","Reload"],"rows":[["Common",1250,1,6,"20s"],["Unusual",3750,3,18,"20s"],["Rare",11250,9,54,"20s"],["Epic",33750,27,162,"20s"],["Legendary",101250,81,486,"20s"],["Mythic",303750,243,1458,"20s"],["Ultra",911250,729,4374,"20s"],["Super",2733750,2187,13122,"20s"],["Omega",24603750,19683,118098,"20s"],["Unique",73811250,59049,354294,"20s"]]},"plank":{"columns":["Health","Damage","Armor","Reload"],"rows":[["Common",15,15,30,"1.5s"],["Unusual",45,45,90,"1.5s"],["Rare",135,135,270,"1.5s"],["Epic",405,405,810,"1.5s"],["Legendary",1215,1215,2430,"1.5s"],["Mythic",3645,3645,7290,"1.5s"],["Ultra",10935,10935,21870,"1.5s"],["Super",32805,32805,65610,"1.5s"],["Omega",295245,295245,590490,"1.5s"],["Unique",885735,885735,1771470,"1.5s"]]},"abacus":{"columns":["Health","Damage","Reload"],"rows":[["Common",5,1250,"2s"],["Unusual",15,3750,"2s"],["Rare",45,11250,"2s"],["Epic",135,33750,"2s"],["Legendary",405,101250,"2s"],["Mythic",1215,303750,"2s"],["Ultra",3645,911250,"2s"],["Super",10935,2733750,"2s"],["Omega",98415,24603750,"2s"],["Unique",295245,73811250,"2s"]]},"date":{"columns":["Health","Damage","Reload"],"rows":[["Common",20,500,"2s"],["Unusual",60,1500,"2s"],["Rare",180,4500,"2s"],["Epic",540,13500,"2s"],["Legendary",1620,40500,"2s"],["Mythic",4860,121500,"2s"],["Ultra",14580,364500,"2s"],["Super",43740,1093500,"2s"],["Omega",393660,9841500,"2s"],["Unique",1180980,29524500,"2s"]]},"eyeball":{"columns":["Health","Damage","Reload"],"rows":[["Common",75,15,"4s"],["Unusual",225,45,"4s"],["Rare",675,135,"4s"],["Epic",2025,405,"4s"],["Legendary",6075,1215,"4s"],["Mythic",18225,3645,"4s"],["Ultra",54675,10935,"4s"],["Super",164025,32805,"4s"],["Omega",1476225,295245,"4s"],["Unique",4428675,885735,"4s"]]},"basic":{"columns":["Damage","Health"],"rows":[["Common",10,10],["Unusual",30,30],["Rare",90,90],["Epic",270,270],["Legendary",810,810],["Mythic",2430,2430],["Ultra",7290,7290],["Super",21870,21870],["Omega",196830,196830]]},"pearl":{"columns":["Health","Damage","Reload"],"rows":[["Common",50,160,"3s"],["Unusual",150,480,"3s"],["Rare",450,1440,"3s"],["Epic",1350,4320,"3s"],["Legendary",4050,12960,"3s"],["Mythic",12150,38880,"3s"],["Ultra",36450,116640,"3s"],["Super",109350,349920,"3s"],["Omega",984150,3149280,"3s"],["Unique",2952450,9447840,"3s"]]},"coconut":{"columns":["Health","Damage","Final damage","Reload"],"rows":[["Common",12500,1,5000,"5s"],["Unusual",37500,3,15000,"5s"],["Rare",112500,9,45000,"5s"],["Epic",337500,27,135000,"5s"],["Legendary",1012500,81,405000,"5s"],["Mythic",3037500,243,1215000,"5s"],["Ultra",9112500,729,3645000,"5s"],["Super",27337500,2187,10935000,"5s"],["Omega",246037500,19683,98415000,"5s"],["Unique",738112500,59049,295245000,"5s"]]},"magnet":{"columns":["Health","Damage","Pickup range","Reload"],"rows":[["Common",30,2,200,"0.8s"],["Unusual",90,6,400,"0.8s"],["Rare",270,18,600,"0.8s"],["Epic",810,54,800,"0.8s"],["Legendary",2430,162,1000,"0.8s"],["Mythic",7290,486,1200,"0.8s"],["Ultra",21870,1458,1400,"0.8s"],["Super",65610,4374,1600,"0.8s"],["Omega",590490,39366,2100,"0.8s"],["Unique",1771470,118098,2600,"0.8s"]]},"ring magnet":{"columns":["Health","Damage","Pickup range","Reload"],"rows":[["Common",30,2,300,"0.8s"],["Unusual",90,6,500,"0.8s"],["Rare",270,18,700,"0.8s"],["Epic",810,54,900,"0.8s"],["Legendary",2430,162,1100,"0.8s"],["Mythic",7290,486,1300,"0.8s"],["Ultra",21870,1458,1500,"0.8s"],["Super",65610,4374,1700,"0.8s"],["Omega",590490,39366,2300,"0.8s"],["Unique",1771470,118098,2900,"0.8s"]]},"stinger":{"columns":["Health","Damage"],"rows":[["Common",1,200],["Unusual",3,600],["Rare",9,1800],["Epic",27,5400],["Legendary",81,16200],["Mythic",243,48600],["Ultra",729,145800],["Super",2187,437400],["Omega",19683,3936600],["Unique",59049,11809800]]}};
+const ZORR_PETAL_NOTES={"citron":"Gem-type petal. Its published table lists an extra petal-size bonus; the bonus scales by rarity.","topaz":"Gem-type petal. The reference table lists a flower-armor bonus of 5 at every rarity.","opal":"Gem-type petal that adds petal critical effects up to its own rarity.","palm leaf":"Healing petal; the page lists passive healing and passive shield restoration.","snowball":"Missile-type petal. The reference page describes higher-rarity splitting behavior.","flower":"The reference page notes a long nominal reload with a chance to skip the reload check each second.","proboscis":"Projectile petal; page provides damage, healing, projectile speed and reload columns.","cactus":"Gem-type petal; the reference table lists extra flower health.","pea":"The reference table lists a four-shot count and projectile speed.","plank":"The page describes an interaction with enemy projectiles; full details remain on the reference page.","eyeball":"The page describes a homing effect for compatible projectile petals.","basic":"Starting petal. The wiki table lists damage and health through Omega; its current page does not show a Unique row.","pearl":"Petal page includes health, damage and a 3-second reload table.","coconut":"High-health petal with a separate final-damage stat; table copied by rarity.","magnet":"Pickup-oriented petal. The table includes pickup range and reload.","ring magnet":"Pickup-oriented petal with a larger pickup-range progression than Magnet.","stinger":"Offensive petal. The page provides health and damage by rarity."};
+
+function zorrWikiUrl(slug){return 'https://wikiwiki.jp/zorrpro/'+encodeURIComponent(slug)}
+function zorrFormat(value){
+ if(typeof value==='number')return new Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(value)
+ return String(value)
+}
+function openZorrCatalog(mode='mobs'){
+ const dlg=$('zorrCatalog'),modeEl=$('catalogMode'),mapEl=$('catalogMap'),searchEl=$('catalogSearch')
+ modeEl.value=mode;searchEl.value=''
+ if(!mapEl.dataset.ready){
+  const regions=[...new Set([...ZORR_MOB_ENTRIES,...ZORR_PETAL_ENTRIES].map(x=>x.region))]
+  regions.forEach(region=>mapEl.add(new Option(region,region)))
+  mapEl.dataset.ready='1'
+ }
+ function renderDetail(entry,type){
+  const panel=$('catalogDetail');panel.replaceChildren()
+  const h=document.createElement('h3');h.textContent=entry.name;panel.append(h)
+  const meta=document.createElement('p');meta.textContent=(type==='mobs'?'Mob':'Petal')+' · '+entry.region;panel.append(meta)
+  const slug=entry.slug||entry.name.toLowerCase()
+  const note=document.createElement('p')
+  if(type==='petals')note.textContent=ZORR_PETAL_NOTES[entry.name.toLowerCase()]||'This name is confirmed in the regional petal index. A complete stat table was not included in this local snapshot.'
+  else note.textContent='Listed as a spawn in this region. Behavior and combat stats are documented unevenly across individual community-wiki pages.'
+  panel.append(note)
+  const stats=(type==='mobs'?ZORR_MOB_STATS:ZORR_PETAL_STATS)[entry.name.toLowerCase()]
+  if(stats){
+   const wrap=document.createElement('div');wrap.className='catalog-stat-wrap'
+   const table=document.createElement('table');table.className='catalog-stats'
+   const thead=document.createElement('thead'),tr=document.createElement('tr')
+   ;['Rarity',...stats.columns].forEach(label=>{const th=document.createElement('th');th.textContent=label;tr.append(th)})
+   thead.append(tr);table.append(thead)
+   const tbody=document.createElement('tbody')
+   stats.rows.forEach(row=>{const r=document.createElement('tr');row.forEach(v=>{const td=document.createElement('td');td.textContent=zorrFormat(v);r.append(td)});tbody.append(r)})
+   table.append(tbody);wrap.append(table);panel.append(wrap)
+   const srcNote=document.createElement('p');srcNote.className='catalog-source-note';srcNote.textContent='Rarity rows transcribed from the individual reference page. Verify balance changes against the live game.';panel.append(srcNote)
+  }else{
+   const missing=document.createElement('p');missing.className='catalog-source-note';missing.textContent='No per-rarity numeric table is embedded for this entry. The reference link may contain more detail when online.';panel.append(missing)
+  }
+  const link=document.createElement('a');link.href=zorrWikiUrl(slug);link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open community-wiki page ↗';panel.append(link)
+ }
+ function renderList(){
+  const type=modeEl.value,region=mapEl.value,term=searchEl.value.trim().toLowerCase()
+  const source=type==='mobs'?ZORR_MOB_ENTRIES:ZORR_PETAL_ENTRIES
+  const filtered=source.filter(x=>(region==='All'||x.region===region)&&(!term||x.name.toLowerCase().includes(term)))
+  $('catalogResults').replaceChildren()
+  $('catalogCount').textContent=filtered.length+' entries · '+source.length+' indexed in this category'
+  filtered.forEach((entry,index)=>{
+   const b=document.createElement('button');b.type='button';b.className='catalog-entry'
+   const name=document.createElement('strong');name.textContent=entry.name
+   const where=document.createElement('span');where.textContent=entry.region
+   b.append(name,where);b.onclick=()=>renderDetail(entry,type);$('catalogResults').append(b)
+   if(index===0)renderDetail(entry,type)
+  })
+  if(!filtered.length){const empty=document.createElement('p');empty.textContent='No entries match this search.';$('catalogResults').append(empty);$('catalogDetail').replaceChildren();}
+ }
+ modeEl.onchange=()=>{mapEl.value='All';renderList()};mapEl.onchange=renderList;searchEl.oninput=renderList
+ $('closeZorrCatalog').onclick=()=>dlg.close()
+ if(!dlg.open)dlg.showModal()
+ renderList()
+}
+
+games.length=7
+// Flower Game — solo survival. Each completed wave is a checkpoint.
+games.push(['Flower Game','Explore & survive','WASD or drag to move. In Explore, steer with the mouse. Hold Space or left mouse to attack, Shift or right mouse to defend. E bursts, R swaps sets, 1–9 and 0 swap slots. Walk over glowing seeds for loot.',()=>{
+ const zones=[
+  ['Plains','#183a2c','#9be783','ant hole','Ant colony region'],
+  ['Desert','#493323','#ffc36c','baby fire ant','Arid region'],
+  ['Ocean','#123647','#6adfff','Bubble','Aquatic region'],
+  ['Jungle','#24452b','#96e58c','baby termite','Dense forest region'],
+  ['Arctic','#243d55','#c6f2ff','arctic centipede','Frozen region'],
+  ['Bio','#283b31','#a7f28c','atom','Biological region'],
+  ['Void','#24213f','#b3a0ff','alien','Void region'],
+  ['Hel','#4b2631','#ff977e','dragon','Infernal region'],
+  ['Sewers','#26323a','#b3d6a1','acid bubble','Underground region'],
+  ['Jurassic','#39402a','#d8c17c','ankylosaurus','Prehistoric region']
+ ]
+ const fresh={version:2,wave:1,zone:0,hp:110,points:0,kills:0,sp:2,
+  sap:6,dust:3,cores:0,skills:[0,0,0,0],gear:[0,0,0,0],damage:0,toxin:0}
+ const old=read('run7',null)
+ if(old&&old.version!==2){
+  fresh.wave=old.wave||1;fresh.points=old.points||0;fresh.sap+=old.seeds||0
+  fresh.gear[0]=Math.max(0,(old.n||3)-3);fresh.skills[0]=(old.power||1)-1
+  fresh.skills[3]=(old.spin||1)-1;save('run7',fresh)
+ }
+ const [s,checkpoint,finish]=campaign(fresh)
+ const skills=['Pierce','Heartwood','Venom','Whirl']
+ const gear=['Thorn oil','Briar edge','Spore vial','Dew charm']
+ const recipes=[[6,2,0],[4,3,0],[3,5,0],[5,4,1]]
+ const hero={x:400,y:250}
+ let page='Home',aim,phase=0,elapsed=0,radius=78,shield=0,poison=0,chill=0,
+  cooldown=0,enemies=[],shots=[],effects=[],pending=0,spawn=0,banner=''
+ const archive=seedArchive(),profile=archive.p
+ let stance=64,mouse=0,tipsCache=[],invincible=isAdmin(),focusSlot=0
+ const colors=[gold,'#f58bab','#89efff','#b49aff']
+ const admin=isAdmin()
+ let world=null,drops=[],harvest=0,chosen=0,slot=0,guideCD=0,guide=null,encounters=0
+ let kitOpen=false,combatButtons={},lastHit='Unknown',brief=null,trip={},hitTint=0
+ let hoverMode=profile.steering??true,packStart=0,cycle=0
+ const regrow=Array(12).fill(0)
+ profile.contract??=0
+ profile.longest??=0
+ profile.topKills??=0
+ profile.eggCount??=0
+ profile.trained??=false
+ function assignment(){
+  const n=profile.contract
+  const index=n%3
+  const total=[profile.kills,profile.found,profile.bosses][index]
+  const goal=(Math.floor(n/3)+1)*[12,8,1][index]
+  return {total,goal,name:['Defeat mobs','Gather petals','Beat bosses'][index],reward:3+index*2}
+ }
+ function claim(){
+  let a=assignment()
+  if(a.total<a.goal)return note('Finish the objective to earn stars.')
+  profile.stars+=a.reward;profile.contract++;archive.saveAll();menu('Tasks','+'+a.reward+' stars')
+ }
+ function kit(){
+  kitOpen=!kitOpen;aim=null;mouse=0;keys={}
+  if(kitOpen){slot=focusSlot;chosen=archive.kind(slot);menu('Petals')}
+  else{focusSlot=slot;page='Fight';actions(combatButtons);note('Resumed · Press I to edit gear. Tap a slot below the field to swap it.')}
+ }
+ function steering(){
+  hoverMode=!hoverMode;profile.steering=hoverMode;aim=null;archive.saveAll()
+  note(hoverMode?'Pointer steering on · K toggles keyboard mode':'Keyboard or drag · K restores pointer steering')
+ }
+ const maxHP=()=>110+20*s.skills[1]+(profile.level-1)*3
+ const power=()=>7+Math.floor((profile.level-1)/2)+3*s.skills[0]+5*s.gear[1]+s.gear[0]*2
+ const venom=()=>2+2*s.skills[2]+4*s.gear[2]
+ const count=()=>admin?12:slotsFor(profile.level)
+ const spin=()=>4+.35*s.skills[3]
+ const regen=()=>s.gear[3]*.7
+ let inspect=0,grade=0,form=0,arena=false,notice='',noticeTime=0
+ const formNames=['Normal','Husk','Dart','Boss']
+ const petDamage=k=>k<0?4+profile.level:5+profile.level+profile.pets[k]*2
+ function announce(text){notice=text;noticeTime=2.4}
+ const cost=i=>recipes[i].map((a,j)=>a+(a&&j!==2?2*s.gear[i]:0))
+ function inventory(){return '★ '+profile.stars+'   ·   Sap '+s.sap+'   ·   Dust '+s.dust+'   ·   Cores '+s.cores+'   ·   Skill points '+s.sp}
+ function planner(){
+  const dlg=$('planner'),pick=$('pick'),target=$('target'),rank=$('rankPick'),shape=$('shapePick')
+  const option=(el,label,i)=>el.add(new Option(label,i))
+  pick.replaceChildren()
+  ;['Strike','Poison','Slow','Healing','Chain','Stun'].forEach((role,r)=>{
+   const group=document.createElement('optgroup');group.label=role
+   archive.types.forEach(([name],k)=>{if(k%6===r)group.append(new Option(name,k))})
+   pick.append(group)
+  })
+  rank.replaceChildren();shape.replaceChildren()
+  grades.forEach((t,i)=>option(rank,t,i));formNames.forEach((t,i)=>option(shape,t,i))
+  rank.value=grade;shape.value=form;pick.value=page==='Bestiary'?species[inspect][4]:chosen
+  function render(){
+   const k=+pick.value,i=+target.value,t=profile.tiers[k],f=+shape.value
+   const st=creature(i,+rank.value,0,f===3,f%3),p=k===5?.25:.75
+   const odds=st.chance*(1-(1-p)**st.amount)
+   const stats=n=>+archive.strength(k,n).toFixed(3)+' · '+petalDelay(k,n).toFixed(2)+'s regrowth'
+   const next=admin?'Admin tier selection':t===9?'Highest tier reached':
+    'Next · '+grades[t+1]+' · '+stats(t+1)+'<br>'+Math.max(0,profile.copies[k]-1)+' spares · Need 3 to fuse · '+archive.chance(k)+'% success'
+   $('growth').innerHTML='<b>'+archive.types[k][2]+'</b><br>'+grades[t]+' · '+stats(t)+'<br>'+next
+   $('outcome').innerHTML='<b>'+odds.toFixed(2)+'% chance of at least one '+archive.types[k][0]+'</b><br>'+st.chance+'% bundle chance · '+st.amount+' × '+(100*p)+'% per seed<br>'+mobTrait(i)+' · '+st.egg+'% egg chance'
+  }
+  function targets(){
+   target.replaceChildren()
+   species.forEach((v,i)=>{if(+pick.value===5||v[4]===+pick.value)option(target,mobNames[i]+' · '+zones[mobBiome(i)][0],i)})
+   if(+pick.value===5||species[inspect][4]===+pick.value)target.value=inspect
+   render()
+  }
+  pick.onchange=targets;target.onchange=rank.onchange=shape.onchange=render
+  $('viewSeed').onclick=()=>{chosen=+pick.value;dlg.close();menu('Petals')}
+  $('viewMob').onclick=()=>{inspect=+target.value;grade=+rank.value;form=+shape.value;arena=false;dlg.close();menu('Bestiary')}
+  targets();dlg.showModal()
+ }
+ function menu(next='Home',message=''){
+  page=next;if(!kitOpen)checkpoint()
+  let buttons={}
+  if(page==='Home'){
+   buttons['Explore']=()=>launch(true)
+   buttons['Enter wave '+s.wave]=()=>launch(false)
+   buttons['Tasks'+(assignment().total>=assignment().goal?' ★':'')]=()=>menu('Tasks')
+   if(brief)buttons['Last trip']=()=>menu('Recap')
+   for(let p of ['Petals','Stars','Biomes','Skills','Craft','Statistics','Bestiary','Hatchery','Journal','Guide'])buttons[p]=()=>menu(p)
+   buttons['Zorr Reference Library']=()=>openZorrCatalog('mobs')
+   if(admin)buttons['Admin']=()=>menu('Admin')
+  }else{
+   if(kitOpen)buttons['Resume fight']=kit
+   else buttons['← Garden']=()=>menu()
+   if(page==='Guide'){
+    buttons['Show training tips']=()=>{profile.trained=false;archive.saveAll();menu('Home','Training tips will appear in Explore.')}
+    buttons['Toggle steering']=steering
+   }
+   if(page==='Tasks')buttons['Claim reward']=claim
+   if(page==='Recap')buttons['Explore again']=()=>launch(true)
+   if(page==='Stars'){
+    buttons['Daily reward']=()=>{let msg=dailyPrize(profile);archive.saveAll();menu(page,msg)}
+    buttons['3 seeds · 4 ★']=()=>{if(profile.stars<4)return note('Need 4 stars');profile.stars-=4;profile.copies[chosen]+=3;archive.saveAll();menu(page,'Added three '+archive.types[chosen][0])}
+    buttons['Next seed']=()=>{chosen=(chosen+1)%36;menu(page)}
+    ;['Sun','Rose','Ice','Iris'].forEach((label,i)=>buttons[label+(profile.colors.includes(i)?'':' · 10 ★')]=()=>{
+     if(!profile.colors.includes(i)){if(profile.stars<10)return note('Need 10 stars');profile.stars-=10;profile.colors.push(i)}
+     profile.skin=i;archive.saveAll();menu(page)
+    })
+   }
+   if(page==='Admin'&&admin){
+    buttons[invincible?'Invincible · on':'Invincible · off']=()=>{invincible=!invincible;menu(page)}
+    buttons['+100 stars']=()=>{profile.stars+=100;archive.saveAll();menu(page)}
+    buttons['+100 supplies']=()=>{s.sap+=100;s.dust+=100;s.cores+=100;s.sp+=100;menu(page)}
+    buttons['Next wave']=()=>{s.wave++;menu(page)}
+    buttons['Petal tiers']=()=>menu('Petals')
+   }
+   if(page==='Hatchery'||page==='Bestiary'){
+    if(page==='Bestiary')buttons['Zorr Mob Index']=()=>openZorrCatalog('mobs')
+    buttons['Next biome']=()=>{inspect=family(inspect)*zones.length+(inspect+1)%zones.length;menu(page)}
+    buttons['Next family']=()=>{inspect=(inspect+10)%mobNames.length;menu(page)}
+    for(let dir of [-1,1])buttons[dir<0?'← Mob':'Mob →']=()=>{inspect=(inspect+mobNames.length+dir)%mobNames.length;menu(page)}
+    if(page==='Bestiary'){
+     for(let dir of [-1,1])buttons[dir<0?'← Tier':'Tier →']=()=>{grade=(grade+10+dir)%10;menu(page)}
+     buttons['Form · '+formNames[form]]=()=>{form=(form+1)%4;menu(page)}
+     buttons[arena?'View Explore':'View wave '+s.wave]=()=>{arena=!arena;menu(page)}
+     buttons.Hatchery=()=>menu('Hatchery')
+    }else{
+     buttons['Hatch egg']=()=>menu(page,archive.hatch(inspect))
+     buttons.Equip=()=>{if(!profile.pets[inspect])return note('Hatch this species first');profile.pet=inspect;profile.companion=true;archive.saveAll();menu(page)}
+     buttons.Firefly=()=>{profile.pet=-1;profile.companion=true;archive.saveAll();menu(page)}
+     buttons.Bestiary=()=>menu('Bestiary')
+    }
+   }
+   if(page==='Petals'){
+    buttons['Zorr Petal Index']=()=>openZorrCatalog('petals')
+    buttons['Change set']=()=>{archive.swap();menu(page)}
+    buttons['← Slot']=()=>{slot=(slot+count()-1)%count();menu(page)}
+    buttons['Slot →']=()=>{slot=(slot+1)%count();menu(page)}
+    if(admin)for(let step of [-1,1])buttons[step<0?'← Tier':'Tier →']=()=>{profile.tiers[chosen]=(profile.tiers[chosen]+9+step)%9;archive.saveAll();menu(page)}
+    buttons['Page '+(1+Math.floor(chosen/6))+' / 6 →']=()=>{chosen=(chosen+6)%36;menu(page)}
+    buttons['← Seed']=()=>{chosen=(chosen+35)%36;menu(page)}
+    buttons['Seed →']=()=>{chosen=(chosen+1)%36;menu(page)}
+    buttons['Equip']=()=>{profile.sets[profile.active][slot]=chosen;if(admin)profile.equippedTiers[profile.active][slot]=profile.tiers[chosen];archive.saveAll();menu(page,'Petal equipped')}
+    if(archive.chance(chosen))buttons['Fuse 3 spares · '+archive.chance(chosen)+'%']=()=>menu(page,archive.fuse(chosen))
+   }
+   if(page==='Journal')buttons['Companion '+(profile.companion?'on':'off')]=()=>{profile.companion=!profile.companion;archive.saveAll();menu(page)}
+   if(page==='Biomes')zones.forEach(([name],i)=>buttons[name]=()=>{s.zone=i;menu()})
+   if(page==='Skills')skills.forEach((name,i)=>buttons[name+' +']=()=>{
+    if(!s.sp&&!admin)return note('Clear a wave for a skill point.')
+    if(!admin)s.sp--;s.skills[i]++;if(i===1)s.hp+=20;menu(page,name+' upgraded')
+   })
+   if(page==='Craft')gear.forEach((name,i)=>buttons['Craft '+name]=()=>{
+    let [a,b,c]=cost(i)
+    if(!admin&&(s.sap<a||s.dust<b||s.cores<c))return note('Missing ingredients · '+inventory())
+    if(!admin){s.sap-=a;s.dust-=b;s.cores-=c;}s.gear[i]++;menu(page,name+' equipped')
+   })
+   if(page==='Statistics')buttons['Reset skills']=()=>{
+    s.sp+=s.skills.reduce((a,b)=>a+b,0);s.skills.fill(0);s.hp=Math.min(maxHP(),s.hp);menu(page,'Skills refunded')
+   }
+  }
+  if(['Home','Petals','Bestiary','Guide'].includes(page))buttons['Seed planner']=planner
+  actions(buttons);note((message?message+' · ':'')+inventory())
+ }
+ function orbit(p,a,r){return{x:p.x+Math.cos(a)*r,y:p.y+Math.sin(a)*r}}
+ function petals(p,r){return seq(count(),i=>({...orbit(p,phase+i*tau/count(),r),index:i,k:archive.kind(i),tier:admin?profile.equippedTiers[profile.active][i]:undefined}))}
+ function flower(p,r,scale=1){
+  for(let t of (page==='Fight'&&tipsCache.length?tipsCache:petals(p,r))){
+   if(page==='Fight'&&regrow[t.index]>0){dot(t.x,t.y,4,'#ffffff55');continue}
+   line(p.x,p.y,t.x,t.y,2,'#ffffff26')
+   petalArt(t.k,t.x,t.y,scale,archive.types[t.k][1],Math.atan2(t.y-p.y,t.x-p.x))
+  }
+  seq(8,i=>{let t=orbit(p,i*tau/8,14*scale);dot(t.x,t.y,9*scale,'#fff2d2')})
+  dot(p.x,p.y,16*scale,colors[profile.skin])
+  for(let d of [-1,1])dot(p.x+d*6*scale,p.y-2*scale,2.5*scale,ink)
+  line(p.x-3*scale,p.y+6*scale,p.x+3*scale,p.y+6*scale,2*scale,ink)
+ }
+ function landscape(){
+  let [,bg,c]=zones[s.zone];field(bg)
+  for(let i=0;i<28;i++){
+   let x=i*283%800,y=50+(i*i*131)%442
+   dot(x,y,8+i%6,c+'16')
+   if(s.zone===2||s.zone===3)txt(s.zone===2?'◆':'✧',x,y,23,c+'50')
+   else for(let j=0;j<3;j++)dot(x+j*5,y+Math.sin(j*4)*7,4,c+'44')
+  }
+ }
+ function lobby(){
+  let [name,,color,mob,trait]=zones[s.zone]
+  if(page==='Home'){
+   flower({x:586,y:236},118,2.5)
+   txt('LEVEL '+profile.level+'   ·   '+profile.xp+' / '+archive.needed()+' XP',209,83,18,color)
+   box(87,103,244,7,ink,3);box(87,103,244*profile.xp/archive.needed(),7,color,3)
+   txt('Flower Game',212,164,51)
+   txt(name,209,241,28,color)
+   txt('Wave '+s.wave+'   ·   '+Math.ceil(s.hp)+' / '+maxHP()+' HP',209,287,21)
+   txt(mob+' · '+trait,209,327,17)
+   txt('Set '+(profile.active+1)+'   /   '+count()+' slots  /  ★ '+profile.stars,209,367,16,gold)
+   box(38,399,724,66,'#0d1520cc',16)
+   const task=assignment()
+   txt(banner||('Task   /   '+task.name+'   '+Math.min(task.total,task.goal)+' of '+task.goal+'    ·    ★ '+task.reward),400,432,18,gold)
+   return
+  }
+  box(28,24,744,452,'#101827df',24)
+  txt(page,400,67,34,color)
+  if(page==='Recap'&&brief){
+   txt(brief.cause,400,130,25,brief.fallen?pink:mint)
+   txt('Time '+brief.seconds+'s    ·    '+brief.kills+' defeated    ·    '+brief.eggs+' eggs',400,186,20)
+   txt('+'+brief.xp+' XP    ·    '+brief.seeds+' seeds    ·    +'+brief.stars+' stars',400,238,22,gold)
+   box(90,284,620,76,'#ffffff10',18)
+   txt('Banked '+brief.sap+' sap and '+Math.floor(brief.sap/2)+' dust',400,322,22)
+   txt('Personal bests    /    '+profile.longest+'s    ·    '+profile.topKills+' defeats',400,409,18,color)
+   return
+  }
+  if(page==='Tasks'){
+   const a=assignment(),progress=Math.min(1,a.total/a.goal)
+   txt('FIELD TASK   /   '+(profile.contract+1),400,136,16,color)
+   txt(a.name,400,198,30)
+   box(150,242,500,16,'#ffffff1f',8);box(150,242,500*progress,16,mint,8)
+   txt(Math.min(a.total,a.goal)+' / '+a.goal+'    ·    Reward  ★ '+a.reward,400,297,21,gold)
+   txt(progress===1?'Claim your stars to reveal the next task.':'Lifetime progress counts in both modes.',400,355,18)
+   txt('Longest trip '+profile.longest+'s   ·   Best trip '+profile.topKills+' kills',400,420,17,color)
+   return
+  }
+  if(page==='Stars'){
+   txt('★ '+profile.stars,400,135,46,gold)
+   txt('Day '+profile.streak+'   ·   '+(profile.lastDay>=dayNumber()?'Reward collected':'Reward ready')+'   ·   '+profile.bonus+' double seed bundles left',400,189,18)
+   txt('Earn 2 per level, 1 every 10 kills and 3 per boss.',400,228,17,color)
+   colors.forEach((c,i)=>{let x=190+i*140;dot(x,301,profile.skin===i?35:30,profile.skin===i?white:ink);dot(x,301,28,c);txt(['Sun','Rose','Ice','Iris'][i],x,356,16)})
+   txt('Seed shop   /   '+archive.types[chosen][0]+' ×3   /   4 stars',400,415,21,gold)
+   return
+  }
+  if(page==='Admin'&&admin){
+   txt('Local sandbox   /   Wave '+s.wave,400,148,27,gold)
+   txt('All 12 slots and all companions unlocked',400,210,22)
+   txt('Petals → select a seed → change tier from Common to Omega',400,263,18)
+   txt('Free crafting and skills   ·   Invincibility '+(invincible?'on':'off'),400,315,19,mint)
+   txt('Only affects this profile. Unique petals are excluded.',400,401,17)
+   return
+  }
+  if(page==='Bestiary'){
+   const c=zones[mobBiome(inspect)][2],m=mobNames[inspect],boss=form===3,w=arena?s.wave:0
+   const st=creature(inspect,grade,w,boss,boss?0:form)
+   const percent=rankTable(profile.level,w,boss)[grade]/100
+   txt(zones[mobBiome(inspect)][0]+'  ·  '+m+'  ·  '+grades[grade]+'  ·  '+formNames[form],400,116,19,gradeColor[grade])
+   txt((arena?'Wave '+w:'Explore')+'   /   Tier roll '+percent+'%   /   Defeated '+profile.seen[inspect*10+grade],400,153,17,c)
+   mobArt({x:65,y:139,size:23,kind:inspect,angle:0},c)
+   const rows=[
+    ['Health',st.hp],['Contact',st.hit],['Speed',st.speed+' px/s'],['XP',st.xp],
+    ['Egg',st.egg+'%'],['Seed bundle',st.chance+'%']
+   ]
+   rows.forEach(([label,val],i)=>{
+    let x=175+(i%3)*225,y=214+Math.floor(i/3)*78
+    box(x-100,y-32,200,68,'#ffffff0e',10);txt(label,x,y-12,15,c);txt(val,x,y+13,21)
+   })
+   txt(mobTrait(inspect)+(boss?' · 10 boss shots':'')+((boss||inspect===2||[2,6].includes(family(inspect)))?' · '+(st.hit*.8).toFixed(1)+' per shot':''),400,359,17)
+   txt('Bundle ×'+st.amount+'  ·  '+archive.types[st.seed][0]+' 75% or Quartz 25% per seed',400,398,17,gold)
+   txt('Egg and bundle rolls are independent. Tier odds apply within this form.',400,439,15)
+   return
+  }
+  if(page==='Hatchery'){
+   let c=zones[mobBiome(inspect)][2],m=mobNames[inspect]
+   zones.forEach((z,i)=>{
+    let x=126+(i%5)*137,y=111+Math.floor(i/5)*121,idx=family(inspect)*zones.length+i
+    box(x-60,y,120,111,idx===inspect?'#435765':'#232e40',14)
+    eggArt(x,y+38,z[2],1.35)
+    txt(z[0],x,y+78,12,z[2])
+    txt('×'+profile.eggs[idx],x,y+98,17,z[2])
+   })
+   txt(m+'  ·  Bond '+profile.pets[inspect],400,267,24,c)
+   txt(species[inspect][5]+'  ·  '+petDamage(inspect)*(inspect%5===1?2:1)+' damage every 1.2s',400,308,18)
+   txt('Active   /   '+(!profile.companion?'Resting':profile.pet<0?'Firefly':mobNames[profile.pet]),400,357,19,gold)
+   txt('Hatching always succeeds. Each extra egg adds 2 base damage.',400,407,16)
+   txt('Eggs go directly to your collection in both modes.',400,437,16)
+   return
+  }
+  if(page==='Petals'){
+   txt('Set '+(profile.active+1)+'   /   Slot '+(slot+1)+' of '+count()+'   /   '+(count()===12?'All slots unlocked':'Next slot at level '+(1+(count()-4)*5)),400,110,17)
+   profile.sets[profile.active].slice(0,count()).forEach((k,i)=>{
+    let width=672/count(),x=64+width*(i+.5)
+    box(x-width/2+2,136,width-4,88,i===slot?'#526356':'#222d3d',10)
+    petalArt(k,x,165,1,archive.types[k][1])
+    txt(i+1,x,203,16,i===slot?gold:white);box(x-16,215,32,3,gradeColor[admin?profile.equippedTiers[profile.active][i]:profile.tiers[k]])
+   })
+   archive.types.forEach(([n,c],i)=>{
+    if(Math.floor(i/6)!==Math.floor(chosen/6))return;let x=117+i%6*113
+    box(x-52,250,104,78,i===chosen?c:'#283545',12)
+    petalArt(i,x-25,304,.82,c);txt(n,x,274,16,i===chosen?ink:white);txt('×'+profile.copies[i],x+17,304,16,i===chosen?ink:c)
+   })
+   txt(archive.ranks[profile.tiers[chosen]]+' '+archive.types[chosen][0]+'   ·   '+archive.types[chosen][2]+' +'+Number(archive.strength(chosen).toFixed(2)),400,374,21,archive.types[chosen][1])
+   txt('Base hit '+power()+'   ·   Poison '+venom()+'/s for 3s   ·   Regrow '+petalDelay(chosen,profile.tiers[chosen]).toFixed(2)+'s',400,407,16)
+   txt(archive.chance(chosen)?'Success uses 3 spares. A miss uses 1 and adds 8 percentage points.':admin?'Admin · Choose a tier and press Equip to apply it to this slot':'Maximum tier',400,441,16,gold)
+   return
+  }
+  if(page==='Journal'){
+   txt('Level '+profile.level+'   ·   '+profile.xp+'/'+archive.needed()+' XP   ·   '+profile.walks+' expeditions',400,116,20)
+   archive.badges().forEach(([name,n,goal],i)=>{
+    let x=220+i%2*360,y=178+Math.floor(i/2)*80
+    txt(name+'   '+n+'/'+goal,x,y,19,n>=goal?gold:white)
+    box(x-135,y+21,270,7,ink);box(x-135,y+21,270*Math.min(1,n/goal),7,mint)
+   })
+   txt((profile.pet<0?'Firefly':mobNames[profile.pet])+' companion  ·  '+(profile.companion?'Active':'Resting')+'  ·  Fires at nearby enemies',400,432,17,gold)
+   return
+  }
+  let rows=[]
+  if(page==='Guide')rows=[
+   ['Explore','Travel between five colored springs.'],
+   ['Find loot','Walk over seeds before they fade.'],
+   ['Petals','Choose each slot. More open as you level.'],
+   ['Level up','XP raises max HP and attack.'],
+   ['Retreat','Keep loot and return to your wave save.']
+  ]
+  if(page==='Biomes')rows=zones.map(([n,,,m,t],i)=>[(s.zone===i?'● ':'')+n,['Weaving paths through reeds','Speed bursts at close range','Sidesteps before attacks','Pursuit of chilled targets','Faster when badly hurt'][i]])
+  if(page==='Skills')rows=skills.map((n,i)=>[n+'  '+s.skills[i],['+3 hit damage','+20 max HP and heal 20','+2 poison per second','+0.35 radians per second'][i]])
+  if(page==='Craft')rows=gear.map((n,i)=>[n+'  '+s.gear[i],['+2 hit damage','+5 damage','+4 poison / s','+0.7 HP / s'][i]+'    ·    '+cost(i).join(' / ')])
+  if(page==='Statistics')rows=[
+   ['Health',Math.ceil(s.hp)+' / '+maxHP()+'   ·   Regen '+regen().toFixed(1)+'/s'],
+   ['Petal damage',power()+' per hit   ·   '+count()+' petals'],
+   ['Poison',venom()+'/s for 3s   ·   Refreshes on hit'],
+   ['Rotation',spin().toFixed(2)+' rad/s   ·   '+s.kills+' kills'],
+   ['Damage dealt',Math.floor(s.damage)+' total   ·   '+Math.floor(s.toxin)+' poison']
+  ]
+  rows.forEach(([a,b],i)=>{
+   let y=129+i*61;box(53,y-24,694,49,'#ffffff0c',10);txt(a,193,y,20,white);txt(b,516,y,17,color)
+  })
+  txt(({Guide:'White marks you on the map. Pink dots are foes, yellow dots are loot.',Biomes:'Choose a starting habitat. Each has eight native species.',Skills:'Each upgrade costs one point.',Craft:'Sap / dust / cores · 100% success · Gear auto-equips.',Statistics:'Reset skills for a full refund. Crafted equipment stays.'})[page],400,436,17,gold)
+ }
+ function pulse(){
+  if(cooldown>0)return
+  cooldown=8;shield=1.2;tone(820,.17)
+  effects.push({...hero,life:.45,ring:true})
+  for(let e of enemies)if(dist(e,hero)<172){hurt(e,power()*2);e.poison=3;e.stun=1.4}
+  shots=shots.filter(b=>dist(b,hero)>172)
+ }
+ function launch(explore=false){
+  kitOpen=false;regrow.fill(0);hitTint=0;cycle=0
+  trip={kills:profile.kills,seeds:profile.found,stars:profile.stars,eggs:profile.eggCount,xp:0}
+  waveHealth=s.hp;waveZone=s.zone;world=explore?meadow(zones,s.zone):null
+  drops=[];harvest=encounters=guideCD=0;guide=null
+  page='Fight';tipsCache=[];mouse=0;radius=stance=64;noticeTime=0;hero.x=400;hero.y=250;aim=null
+  enemies=[];shots=[];effects=[];poison=chill=cooldown=elapsed=spawn=0;shield=1.6
+  pending=Math.min(45,4+s.wave)
+  let controls={'Guard':()=>stance=38,'Reach':()=>stance=103,'Pollen burst':pulse,'Swap set':swapSet,'Petals [I]':kit,'Steering [K]':steering,
+   'Slot →':()=>{focusSlot=(focusSlot+1)%count();announce('Slot '+(focusSlot+1))},'Swap slot':()=>swapSlot(focusSlot)}
+  if(world){
+   profile.walks++;archive.saveAll()
+   s.hp=maxHP();hero.x=world.origin.x;hero.y=world.origin.y;world.follow(hero)
+   archive.visit(s.zone);pending=0;spawn=.6
+   controls['Retreat']=()=>returnHome(false)
+   note('Hold Q to sprint. Small white map dots are healing pools. Retreat to bank supplies.')
+  }
+  combatButtons=controls;actions(controls)
+  if(world)return
+  note('Guard halves incoming hits · Reach extends petals · Burst stuns nearby mobs and clears shots')
+ }
+ function swapSlot(i){
+  if(i<0||i>=count())return
+  let [a,b]=profile.sets
+  ;[a[i],b[i]]=[b[i],a[i]]
+  if(admin){let [one,two]=profile.equippedTiers;[one[i],two[i]]=[two[i],one[i]]}
+  archive.saveAll();announce('Slot '+(i+1)+' · '+archive.types[archive.kind(i)][0])
+ }
+ function swapSet(){
+  archive.swap()
+  note('Set '+(profile.active+1)+' · '+count()+' active petals')
+ }
+ function returnHome(fallen){
+  world=null
+  const supply=fallen?Math.floor(harvest/2):harvest
+  s.sap+=supply;s.dust+=Math.floor(supply/2)
+  banner=(fallen?'Rescued':'Returned')+'  ·  '+supply+' sap banked  ·  Petals and XP saved'
+  s.hp=waveHealth;s.zone=waveZone
+  brief={cause:fallen?'Rescued after facing '+lastHit:'Returned to the garden',fallen,
+   seconds:Math.floor(elapsed),kills:profile.kills-trip.kills,eggs:profile.eggCount-trip.eggs,
+   xp:trip.xp,seeds:profile.found-trip.seeds,stars:profile.stars-trip.stars,sap:supply}
+  profile.longest=Math.max(profile.longest,brief.seconds)
+  profile.topKills=Math.max(profile.topKills,brief.kills)
+  archive.saveAll();menu('Recap',banner)
+ }
+ let waveHealth=s.hp,waveZone=s.zone
+ function spawnMob(){
+  let boss=pending===1&&s.wave%5===0
+  let kind=pending%3===0&&!boss?(s.zone+1)%zones.length:s.zone
+  let x=rand(2)?26:774,y=75+rand(376)
+  if(Math.hypot(hero.x-x,hero.y-y)<240)x=800-x
+  let variant=0
+  if(world){
+   boss=++encounters%14===0
+   let a=Math.random()*tau
+   x=hero.x+460*Math.cos(a);y=hero.y+460*Math.sin(a)
+   if(x<20||x>world.W-20)x=hero.x-460*Math.cos(a)
+   if(y<20||y>world.H-20)y=hero.y-460*Math.sin(a)
+   kind=world.nearest({x,y}).i
+   if(!boss&&encounters%4===0)variant=1+rand(2)
+  }
+  let tier=rollRank(rankTable(profile.level,world?0:s.wave,boss))
+  kind+=zones.length*rand(8)
+  let st=creature(kind,tier,world?0:s.wave,boss,variant),hp=st.hp
+  enemies.push({x,y,kind,boss,variant,tier,st,frost:0,hp,max:hp,size:boss?34:[16,13,14,19,21,15,16,22][family(kind)],angle:rand(6),cd:1.5,
+   hit:0,poison:0,stun:0,dash:0,dx:0,dy:0})
+  if(world){spawn=Math.max(.6,2-elapsed/130);return}
+  pending--;spawn=Math.max(.32,1.05-.028*s.wave)
+ }
+ function hurt(e,n,toxic=false){
+  if(e.hp<=0)return
+  if(e.kind===4&&!toxic)n*=.65
+  n=Math.min(n,e.hp);e.hp-=n;s.damage+=n
+  if(toxic)s.toxin+=n
+  else effects.push({x:e.x,y:e.y-21,life:.46,text:Math.round(n)})
+ }
+ function strike(kind,amount){
+  if(invincible||shield>0)return
+  lastHit=mobNames[kind];hitTint=.18
+  s.hp-=amount*(radius<49?.5:1)
+  shield=.7;if(kind===0)poison=3;if(kind===3)chill=2;tone(128)
+ }
+ function updateMob(e,dt,tips){
+  e.hit-=dt;e.stun-=dt
+  if(e.extra&&(e.bonusTime-=dt)<=0)e.extra=0
+  if(e.poison>0){hurt(e,(venom()+(e.extra||0))*Math.min(dt,e.poison),true);e.poison-=dt}
+  if(e.hp<=0)return
+  let d=dist(hero,e),a=Math.atan2(hero.y-e.y,hero.x-e.x)
+  if(e.stun<=0){
+   e.frost-=dt
+   let role=family(e.kind),speed=e.st.speed*(e.frost>0?.48:1)
+   // Local behaviors apply on top of each family's movement pattern.
+   const habitat=mobBiome(e.kind)
+   if(habitat===0&&role>0)a+=Math.sin(3*elapsed+e.angle)*.5
+   if(habitat===1&&role>0&&d<135)speed*=1.3
+   if(habitat===2&&role>0&&e.cd<.7)a+=Math.PI/3
+   if(habitat===3&&role>0&&chill>0)speed*=1.25
+   if(habitat===4&&role>0&&e.hp<e.max*.4)speed*=1.4
+   if(e.kind===2&&d<206)speed=-15
+   if(role===5)a+=Math.sin(elapsed*6+e.angle)*.94
+   if(role===6&&d<165)speed=-22
+   if(role===7&&e.hp<e.max/2)speed*=2.3
+   if(role===3&&d<125)speed=0
+   if(role===2&&d<205)a+=1.48
+   if(role===4&&d<170)a+=.72*Math.sin(elapsed*2)
+   if((e.cd-=dt)<=0){
+    e.cd=e.boss?1.55:2.85
+    if(e.kind===1||role===1){e.dash=role===1?.58:.44;e.dx=345*Math.cos(a);e.dy=345*Math.sin(a)}
+    if(role===3){effects.push({...e,ring:true,life:.45});if(d<150)strike(e.kind,e.st.hit)}
+    if(role===4)for(let ally of enemies)if(ally!==e&&ally.hp>0&&dist(e,ally)<145){
+     ally.hp=Math.min(ally.max,ally.hp+e.max*.08);effects.push({x:e.x,y:e.y,to:ally,life:.22})
+    }
+    if(e.kind===2||e.boss||role===2||role===6){
+     if(role===2)a=Math.atan2(hero.y-e.y,hero.x-e.x)
+     let n=e.boss?10:role===6?6:3
+     for(let j=0;j<n;j++){
+      let ang=a+(e.boss||role===6?j*tau/n:(j-1)*.24)
+      shots.push({x:e.x,y:e.y,vx:145*Math.cos(ang),vy:145*Math.sin(ang),kind:e.kind,damage:e.st.hit*.8})
+     }
+    }
+   }
+   let dir=a+.32*Math.sin(elapsed*2+e.angle)
+   if(e.dash<=0)for(let other of enemies){
+    if(other===e||other.hp<=0)continue
+    let dx=e.x-other.x,dy=e.y-other.y,m=e.size+other.size
+    if(Math.abs(dx)>m||Math.abs(dy)>m)continue
+    let len=Math.hypot(dx,dy)
+    if(len>0&&len<m){let push=dt*(m-len)*5/len;e.x+=dx*push;e.y+=dy*push}
+   }
+   e.x+=dt*(e.dash>0?e.dx:speed*Math.cos(dir));e.y+=dt*(e.dash>0?e.dy:speed*Math.sin(dir));e.dash-=dt
+  }
+  let tip=tips.find(t=>!regrow[t.index]&&dist(t,e)<e.size+12)
+  if(e.hit<=0&&tip){
+   let k=tip.k,n=archive.strength(k,tip.tier)
+   regrow[tip.index]=petalDelay(k,tip.tier??profile.tiers[k]);k%=6
+   hurt(e,power()+(k===0?n:0));e.poison=3
+   if(k===1){e.extra=n;e.bonusTime=3}
+   if(k===2)e.frost=n
+   if(k===3)s.hp=Math.min(maxHP(),s.hp+n)
+   if(k===4){
+    let other=enemies.find(o=>o!==e&&dist(o,e)<160&&o.hp>0)
+    if(other){hurt(other,n);effects.push({x:e.x,y:e.y,to:other,life:.18})}
+   }
+   if(k===5)e.stun=n
+   e.hit=.19;tone(470,.04)
+   e.x-=Math.cos(a)*15;e.y-=Math.sin(a)*15
+  }
+  e.x=clamp(e.x,19,world?world.W-19:781);e.y=clamp(e.y,world?19:65,world?world.H-19:479)
+  if(e.hp>0&&e.stun<=0&&dist(hero,e)<e.size+17)strike(e.kind,e.st.hit)
+ }
+ function clear(){
+  let core=s.wave%5===0?1:0
+  s.sp++;s.cores+=core;s.sap+=3;s.dust+=2
+  s.hp=Math.min(maxHP(),s.hp+25);record(s.wave)
+  banner='Wave '+s.wave+' cleared   ·   +1 skill point   ·   +25 HP'+(core?'   ·   +1 core':'')
+  s.wave++;s.zone=(s.zone+1)%zones.length;tone(930,.22);menu()
+ }
+ function tick(dt){
+  phase+=dt*spin()*(page==='Fight'?1:.17)
+  if(page!=='Fight')return
+  cycle+=dt;hitTint=Math.max(0,hitTint-dt)
+  for(let i=0;i<count();i++)regrow[i]=Math.max(0,regrow[i]-dt)
+  if(world&&!profile.trained){
+   const step=Math.floor(elapsed/6)
+   if(step<4&&cycle>=.8){
+    cycle=0;note(['Move with WASD or drag. K switches pointer steering.','Hold Space to reach outward. Hold Shift to guard.','Walk over diamonds to collect seeds. Eggs enter the Hatchery.','Press I to edit petals. Retreat to bank materials.'][step])
+   }else if(step>=4){profile.trained=true;archive.saveAll();note('Explore the springs · Watch the minimap for nearby loot.')}
+  }
+  let desired=keys.Shift||mouse===2?38:keys[' ']||mouse===1?103:stance
+  radius+=(desired-radius)*Math.min(1,dt*14)
+  noticeTime-=dt;elapsed+=dt;shield-=dt;chill-=dt;cooldown-=dt
+  if(poison>0){s.hp-=3*Math.min(dt,poison);poison-=dt}
+  s.hp=Math.min(maxHP(),s.hp+regen()*dt)
+  if(world){
+   world.steer(hero,aim,dt,chill>0?125:keys.q?395:230)
+   let spring=world.nearest(hero)
+   s.zone=spring.i;archive.visit(s.zone)
+   if(elapsed<6&&dist(hero,spring)<90)shield=Math.max(.2,shield)
+   if(dist(hero,spring)<80||world.pools.some(q=>dist(hero,q)<80))s.hp=Math.min(maxHP(),s.hp+6*dt)
+   enemies=enemies.filter(e=>e.boss||dist(e,hero)<850)
+   if((spawn-=dt)<=0&&enemies.length<15)spawnMob()
+   drops=drops.filter(d=>{
+    d.life-=dt
+    if(dist(d,hero)<45){archive.collect(d.k);trip.xp+=3;harvest++;tone(940);note('Collected '+archive.types[d.k][0]+' · '+harvest+' seeds this trip');return false}
+    return d.life>0
+   })
+  }else move(hero,chill>0?125:230,dt,aim)
+  if(profile.companion){
+   guide=orbit(hero,-elapsed*2,52)
+   if((guideCD-=dt)<=0){
+    let prey=enemies.find(e=>dist(e,guide)<215&&e.hp>0)
+    if(prey){
+     guideCD=1.2
+     let n=petDamage(profile.pet),k=profile.pet%5
+     hurt(prey,k===1?n*2:n)
+     if(k===0)prey.poison=3
+     if(k===2){
+      let other=enemies.find(o=>o!==prey&&dist(o,prey)<150&&o.hp>0)
+      if(other){hurt(other,n);effects.push({...prey,to:other,life:.16})}
+     }
+     if(k===3)prey.frost=2
+     if(k===4)s.hp=Math.min(maxHP(),s.hp+2)
+     effects.push({...guide,to:prey,life:.16})
+    }
+   }
+  }
+  if(pending&&(spawn-=dt)<=0)spawnMob()
+  let tips=tipsCache=petals(hero,radius)
+  effects=effects.filter(f=>(f.life-=dt)>0)
+  enemies.forEach(e=>updateMob(e,dt,tips))
+  enemies=enemies.filter(e=>{
+   if(e.hp>0)return true
+   profile.kills++;if(profile.kills%10===0)profile.stars++;if(e.boss)profile.stars+=3
+   if(e.boss)profile.bosses++
+   if(e.variant)profile.elites++
+   profile.seen[e.kind*10+e.tier]++
+   let before=profile.level
+   let loot=rollLoot(e.st)
+   if(loot.seeds.length&&profile.bonus>0){profile.bonus--;loot.seeds.push(...loot.seeds)}
+   trip.xp+=e.st.xp
+   if(loot.egg){profile.eggCount++;profile.eggs[e.kind]++;announce(mobNames[e.kind]+' egg collected')}
+   archive.xp(e.st.xp)
+   if(slotsFor(profile.level)>slotsFor(before)&&!admin)note('New petal slot unlocked · '+count()+' slots')
+   if(profile.level>before){s.hp=Math.min(maxHP(),s.hp+3*(profile.level-before));announce('Level '+profile.level+' · Max health increased'+(loot.egg?' · Egg collected':''))}
+   for(let k of loot.seeds){
+    if(world)drops.push({x:e.x+rand(41)-20,y:e.y+rand(41)-20,k,life:32})
+    else archive.collect(k)
+   }
+   if(world)return false
+   s.kills++;s.sap++;if(s.kills%2===0)s.dust++
+   effects.push({x:e.x,y:e.y,life:.5,text:'+ sap'})
+   return false
+  })
+  shots=shots.filter(b=>{
+   b.x+=b.vx*dt;b.y+=b.vy*dt
+   if(dist(b,hero)<22){strike(b.kind,b.damage);return false}
+   if(world)return dist(b,hero)<850
+   return b.x>0&&b.x<800&&b.y>40&&b.y<500
+  })
+  if(world){if(s.hp<=0)returnHome(true);return}
+  if(s.hp<=0)return finish('Survived '+(s.wave-1)+' waves',s.wave-1)
+  if(!pending&&!enemies.length)clear()
+ }
+ function draw(){
+  if(world&&page==='Fight')world.ground();else landscape()
+  if(page!=='Fight')return lobby()
+  for(let d of drops){
+   dot(d.x,d.y,13,ink);txt('◆',d.x,d.y,21,archive.types[d.k][1])
+  }
+  for(let e of enemies){
+   txt(grades[e.tier]+(e.variant===1?' • Husk':e.variant===2?' • Dart':''),e.x,e.y-e.size-23,13,gradeColor[e.tier])
+   if(e.frost>0)dot(e.x,e.y,e.size+7,blue)
+   let c=zones[mobBiome(e.kind)][2],r=e.size
+   if((e.kind===1||family(e.kind)===1)&&e.cd<.65)line(e.x,e.y,hero.x,hero.y,3,'#ff826888')
+   if(family(e.kind)===3&&e.cd<.8)dot(e.x,e.y,150,'#ff615533')
+   mobArt(e,c)
+   if(dist(hero,e)<220||e.boss)txt(mobNames[e.kind],e.x,e.y-r-39,13,white)
+   box(e.x-r,e.y-r-10,2*r,5,ink);box(e.x-r,e.y-r-10,2*r*e.hp/e.max,5,e.poison>0?mint:pink)
+   if(e.boss||e.stun>0)txt(e.stun>0?'✦':'BOSS',e.x,e.y+r+12,14,gold)
+  }
+  shots.forEach(b=>dot(b.x,b.y,6,pink))
+  if(shield>0)dot(hero.x,hero.y,30,'#ffffff50')
+  flower(hero,radius)
+  if(guide){dot(guide.x,guide.y,12,'#ffe06655');dot(guide.x,guide.y,8,profile.pet<0?gold:zones[mobBiome(profile.pet)][2]);dot(guide.x+3,guide.y-1,2,ink)}
+  for(let f of effects)if(f.ring)dot(f.x,f.y,172*(1-f.life/.45),'#fff09944')
+  else if(f.to)line(f.x,f.y,f.to.x,f.to.y,3,gold)
+  else txt(f.text,f.x,f.y-48*(.5-f.life),16,gold)
+  if(world){
+   world.map(hero,enemies,drops)
+   hud(zones[s.zone][0]+'  ·  HP '+Math.ceil(s.hp)+'/'+maxHP()+'  ·  Lv '+profile.level+'  ·  Seeds '+harvest+'  ·  Burst '+(cooldown>0?Math.ceil(cooldown):'ready'))
+   box(8,464,160,25,ink,10);txt('Set '+(profile.active+1)+'   '+profile.xp+'/'+archive.needed()+' XP',88,477,14,gold)
+  }else hud('Wave '+s.wave+'   •   HP '+Math.max(0,Math.ceil(s.hp))+'/'+maxHP()+'   •   Mobs '+(pending+enemies.length)+'   •   Burst '+(cooldown>0?Math.ceil(cooldown)+'s':'ready'))
+  if(hitTint>0)box(0,0,800,500,'rgba(255,65,80,'+(hitTint*.86)+')')
+  if(world){
+   box(11,54,161,59,'#101525d9',12)
+   txt(Math.floor(elapsed)+'s   ·   '+(profile.kills-trip.kills)+' kills',92,72,16)
+   txt('★ '+profile.stars+'   ·   '+(profile.eggCount-trip.eggs)+' eggs',92,95,15,gold)
+  }
+  if(noticeTime>0){box(175,48,450,31,'#101225df',9);txt(notice,400,63,15,gold)}
+  box(0,39,800*Math.max(0,s.hp)/maxHP(),4,poison>0?pink:mint)
+  if(world&&elapsed<6&&dist(hero,world.origin)<90)txt('Spring shield · '+Math.ceil(6-elapsed),400,141,16,blue)
+  const stripWidth=Math.min(58,440/count()),left=400-stripWidth*count()/2
+  for(let i=0;i<count();i++){
+   const x=left+(i+.5)*stripWidth,k=archive.kind(i),tier=admin?profile.equippedTiers[profile.active][i]:profile.tiers[k]
+   box(x-stripWidth/2+1,446,stripWidth-2,50,'#101322ed',8)
+   petalArt(k,x,463,.8,archive.types[k][1])
+   if(regrow[i]>0)box(x-stripWidth/2+2,447,stripWidth-4,Math.min(46,regrow[i]*62),'#101322cd',6)
+   txt('1234567890-='[i],x,485,13,gradeColor[tier])
+  }
+  box(630,454,163,39,'#121629dc',10)
+  txt((poison>0?'Poison ':chill>0?'Slow ':'')+(radius<49?'Guard':radius>80?'Reach':'Orbit'),711,474,15,poison>0?pink:white)
+  if(!world)txt('Set '+(profile.active+1),76,473,17,white)
+ }
+ menu()
+ return {draw,tick,exit(){
+  if(kitOpen){kit();return true}
+  if(world){returnHome(false);return true}
+  if(page==='Fight'&&!g.done&&!confirm('Leave this wave and return to its starting checkpoint?'))return true
+  return false
+ },tap:(x,y,b,type)=>{
+  let width=Math.min(58,440/count()),idx=Math.floor((x-400)/width+count()/2)
+  if(page==='Fight'&&y>=446&&idx>=0&&idx<count()){aim=null;swapSlot(idx);return true}
+  if(page==='Petals'&&y>=136&&y<=224&&x>=64&&x<736){slot=Math.floor((x-64)*count()/672);menu(page)}
+  else if(page==='Petals'&&y>=250&&y<=328&&x>=61&&x<739){chosen=6*Math.floor(chosen/6)+Math.floor((x-61)/113);menu(page)}
+  else if(page==='Fight'&&type==='mouse'){mouse=b===2?2:1;if(world&&!hoverMode)return true}
+ },hover:(x,y)=>{if(world&&hoverMode&&page==='Fight')aim=x===null||y>438?null:{x,y}},key:k=>{
+  if(k==='i'&&(kitOpen||page==='Fight'))return kit()
+  if(page!=='Fight')return
+  if(k==='k')steering()
+  if(k==='e')pulse()
+  if(/^[0-9]$/.test(k))swapSlot((Number(k)||10)-1)
+  if(k==='q')stance=stance===38?103:38
+  if(k==='r')swapSet()
+  if(k==='-')swapSlot(10)
+  if(k==='=')swapSlot(11)
+ },drag:(x,y,type)=>{if(page==='Fight'&&(!world||type!=='mouse'||hoverMode)&&y<445)aim={x,y}},release:()=>{aim=null;mouse=0}}
+}])
+
+
+start(7)
+</script>
+<script>
+// Cache this self-contained GitHub Pages app after the first successful online load.
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js", {scope:"./"})
+    .catch(error => console.warn("Offline support could not be enabled:", error)));
+}
+</script>
+
+</body></html>
